@@ -129,7 +129,8 @@ try { inject(); } catch (_e) {}
         sellerPassword: "1234",
         sellerUnlocked: false,
         sellerShopName: "Offcut Nairobi",
-        sellerTab: "upload", // "upload" | "inventory" | "orders"
+        sellerTab: "upload",
+        orderFilter: "All", // "upload" | "inventory" | "orders"
         detailAngle: "front",
         showroomFlippedId: null,
         uploadImage: SAMPLE_PHOTOS[0],
@@ -572,39 +573,103 @@ try { inject(); } catch (_e) {}
             .join("");
         }
 
-        // Render Orders
+        // Render Orders with clear 4-stage pipeline (Ordered -> Paid -> Packed -> Dispatched)
+        const STAGES = [
+          { key: "Pending", label: "Ordered", badge: "Ordered · Verify M-Pesa", badgeCls: "bg-amber-500/20 text-amber-300 border-amber-400/40", stepCls: "bg-amber-500/25 text-amber-200 border-amber-400/50", nextKey: "Paid", nextLabel: "✓ Confirm Paid →", nextBtnCls: "bg-emerald-600 hover:bg-emerald-500 text-white" },
+          { key: "Paid", label: "Paid", badge: "Paid · Confirmed", badgeCls: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40", stepCls: "bg-emerald-500/25 text-emerald-200 border-emerald-400/50", nextKey: "Packed", nextLabel: "Mark Packed →", nextBtnCls: "bg-purple-600 hover:bg-purple-500 text-white" },
+          { key: "Packed", label: "Packed", badge: "Packed · Ready", badgeCls: "bg-purple-500/20 text-purple-300 border-purple-400/40", stepCls: "bg-purple-500/25 text-purple-200 border-purple-400/50", nextKey: "Dispatched", nextLabel: "Mark Dispatched →", nextBtnCls: "bg-sky-600 hover:bg-sky-500 text-white" },
+          { key: "Dispatched", label: "Dispatched", badge: "Dispatched", badgeCls: "bg-sky-500/20 text-sky-300 border-sky-400/40", stepCls: "bg-sky-500/25 text-sky-200 border-sky-400/50", nextKey: null, nextLabel: "✓ Dispatched", nextBtnCls: "bg-white/10 text-slate-300 cursor-default" }
+        ];
+
+        const counts = { All: state.orders.length, Pending: 0, Paid: 0, Packed: 0, Dispatched: 0 };
+        state.orders.forEach(function (o) {
+          const k = counts[o.status] !== undefined ? o.status : "Pending";
+          counts[k] += 1;
+        });
+        document.querySelectorAll("#seller-order-filters .order-filter-btn").forEach(function (btn) {
+          const f = btn.dataset.orderFilter;
+          const cntEl = btn.querySelector("[data-count]");
+          if (cntEl && counts[f] !== undefined) cntEl.textContent = String(counts[f]);
+          const isActive = state.orderFilter === f;
+          btn.classList.toggle("ring-2", isActive);
+          btn.classList.toggle("ring-white/80", isActive);
+          btn.classList.toggle("opacity-70", !isActive);
+        });
+
+        const filteredOrders = state.orderFilter === "All"
+          ? state.orders
+          : state.orders.filter(function (o) {
+              return (o.status || "Pending") === state.orderFilter;
+            });
+
         const ordList = document.getElementById("seller-orders-list");
-        if (state.orders.length === 0) {
-          ordList.innerHTML = '<p class="text-sm text-[#97948e] py-8 text-center">No M-Pesa orders yet.</p>';
+        if (filteredOrders.length === 0) {
+          ordList.innerHTML =
+            '<p class="text-sm text-[#94a3b8] py-8 text-center">' +
+            (state.orders.length === 0 ? "No orders yet." : "No orders in this stage.") +
+            "</p>";
         } else {
-          ordList.innerHTML = state.orders
+          ordList.innerHTML = filteredOrders
             .map(function (o) {
               const itemsText = o.items
                 .map(function (i) { return i.qty + "× " + i.name + " (" + i.size + ")"; })
                 .join(", ");
-              const statusColors =
-                o.status === "Dispatched"
-                  ? "bg-blue-500/20 text-blue-300 border-blue-400/30"
-                  : o.status === "Packed"
-                    ? "bg-amber-500/20 text-amber-300 border-amber-400/30"
-                    : "bg-[#43b02a]/20 text-[#43b02a] border-[#43b02a]/40";
+              const stageIdx = Math.max(0, STAGES.findIndex(function (s) { return s.key === o.status; }));
+              const stage = STAGES[stageIdx] || STAGES[0];
+
+              const cleanPhone = String(o.phone || "").replace(/[^0-9]/g, "");
+              const waPhone = cleanPhone.startsWith("0") ? "254" + cleanPhone.slice(1) : (cleanPhone.startsWith("254") ? cleanPhone : "254" + cleanPhone);
+              const waMsg =
+                stage.key === "Pending"
+                  ? "Hi! We received your Offcut Nairobi order (" + o.receipt + "). Checking your M-Pesa payment now."
+                  : stage.key === "Paid"
+                    ? "Hi! Your M-Pesa payment for Offcut Nairobi order (" + o.receipt + ") is confirmed. We are packing your order now!"
+                    : stage.key === "Packed"
+                      ? "Hi! Your Offcut Nairobi order (" + o.receipt + ") is packed and ready for " + o.delivery + "."
+                      : "Hi! Your Offcut Nairobi order (" + o.receipt + ") has been dispatched. Thank you for shopping with us!";
+              const waHref = "https://wa.me/" + waPhone + "?text=" + encodeURIComponent(waMsg);
+
+              const stepsHtml = STAGES.map(function (s, idx) {
+                const isDoneOrCurrent = idx <= stageIdx;
+                const isCurrent = idx === stageIdx;
+                const cls = isDoneOrCurrent
+                  ? s.stepCls + (isCurrent ? " font-bold ring-1 ring-white/40" : " opacity-85")
+                  : "bg-white/[0.03] text-slate-500 border-white/10 hover:text-slate-200 hover:border-white/25";
+                return (
+                  '<button type="button" data-set-order-status="' + escapeHtml(o.id) + '" data-status="' + s.key + '" class="flex-1 min-w-[74px] px-2 py-1.5 rounded-lg border text-[10px] uppercase tracking-[0.08em] text-center transition-colors ' + cls + '">' +
+                  (idx < stageIdx ? "✓ " : (idx + 1) + ". ") + s.label +
+                  "</button>"
+                );
+              }).join("");
+
+              const nextActionHtml = stage.nextKey
+                ? '<button type="button" data-advance-order="' + escapeHtml(o.id) + '" data-next-status="' + stage.nextKey + '" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-colors ' + stage.nextBtnCls + '">' + stage.nextLabel + "</button>"
+                : '<span class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/30">✓ Completed</span>';
+
               return (
-                '<div class="bg-[#1b1b1f] border border-white/10 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">' +
-                '<div class="space-y-1 min-w-0">' +
-                '<div class="flex items-center gap-2 flex-wrap">' +
-                '<span class="font-mono text-xs font-bold text-[#43b02a]">' + escapeHtml(o.receipt) + "</span>" +
-                '<span class="text-[11px] text-[#97948e]">· ' + escapeHtml(o.time) + "</span>" +
-                '<span class="text-[11px] text-[#97948e]">· ' + escapeHtml(o.phone) + "</span>" +
-                "</div>" +
-                '<p class="text-xs text-[#f2f0ec]">' + escapeHtml(itemsText) + "</p>" +
-                '<p class="text-[11px] text-[#97948e]">' + escapeHtml(o.delivery) + " — " + escapeHtml(o.location) + "</p>" +
-                "</div>" +
-                '<div class="flex items-center gap-3">' +
-                '<span class="text-sm font-semibold text-[#f2f0ec]">' + formatKES(o.total) + "</span>" +
-                '<button type="button" data-cycle-order="' + o.id + '" class="px-3 py-1 rounded-full text-[11px] font-semibold border ' + statusColors + '">' +
-                escapeHtml(o.status) +
-                "</button>" +
-                "</div>" +
+                '<div class="bg-[#171a22] border border-white/10 rounded-xl p-4 space-y-3">' +
+                  '<div class="flex flex-wrap items-start justify-between gap-3">' +
+                    '<div class="space-y-1 min-w-0">' +
+                      '<div class="flex items-center gap-2 flex-wrap">' +
+                        '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.1em] border ' + stage.badgeCls + '">' + stage.badge + "</span>" +
+                        '<span class="font-mono text-xs font-bold text-[#43b02a]">' + escapeHtml(o.receipt) + "</span>" +
+                        '<span class="text-[11px] text-[#94a3b8]">· ' + escapeHtml(o.time) + "</span>" +
+                        '<span class="text-[11px] text-[#94a3b8]">· ' + escapeHtml(o.phone) + "</span>" +
+                      "</div>" +
+                      '<p class="text-xs font-medium text-[#f8fafc]">' + escapeHtml(itemsText) + "</p>" +
+                      '<p class="text-[11px] text-[#94a3b8]">' + escapeHtml(o.delivery) + " — " + escapeHtml(o.location) + "</p>" +
+                    "</div>" +
+                    '<div class="text-right shrink-0">' +
+                      '<span class="text-sm font-bold text-[#f8fafc]">' + formatKES(o.total) + "</span>" +
+                    "</div>" +
+                  "</div>" +
+                  '<div class="flex flex-wrap items-center gap-1.5">' + stepsHtml + "</div>" +
+                  '<div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/10">' +
+                    '<a href="' + waHref + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border border-[#25D366]/40 text-[#25D366] hover:bg-[#25D366]/15 transition-colors">' +
+                      "WhatsApp Buyer (" + stage.label + ")" +
+                    "</a>" +
+                    nextActionHtml +
+                  "</div>" +
                 "</div>"
               );
             })
@@ -1356,23 +1421,30 @@ try { inject(); } catch (_e) {}
             delivery: deliveryLabel,
             items: orderItems,
             total: totals.total,
-            status: "Paid",
+            status: "Pending",
             time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           };
 
           // Save order directly to Supabase so seller sees it live in Seller Mode -> Orders!
           if (isCloudConfigured && supabase) {
             try {
-              await supabase.from("orders").insert({
-                receipt: newOrder.receipt,
-                buyer_email: newOrder.buyerEmail,
-                phone: newOrder.phone,
-                location: newOrder.location,
-                delivery: newOrder.delivery,
-                items: newOrder.items,
-                total: newOrder.total,
-                status: "Paid"
-              });
+              const { data: insertedOrder } = await supabase
+                .from("orders")
+                .insert({
+                  receipt: newOrder.receipt,
+                  buyer_email: newOrder.buyerEmail,
+                  phone: newOrder.phone,
+                  location: newOrder.location,
+                  delivery: newOrder.delivery,
+                  items: newOrder.items,
+                  total: newOrder.total,
+                  status: "Pending"
+                })
+                .select("id")
+                .single();
+              if (insertedOrder && insertedOrder.id) {
+                newOrder.id = insertedOrder.id;
+              }
             } catch (err) {
               console.warn("Cloud order insert skipped:", err);
             }
@@ -1856,17 +1928,47 @@ try { inject(); } catch (_e) {}
           }
         });
 
-        // Seller Order status toggle
+        // Seller Order filter tabs
+        const orderFiltersEl = document.getElementById("seller-order-filters");
+        if (orderFiltersEl) {
+          orderFiltersEl.addEventListener("click", function (e) {
+            const btn = e.target.closest("[data-order-filter]");
+            if (!btn) return;
+            state.orderFilter = btn.dataset.orderFilter;
+            renderSellerDashboard();
+          });
+        }
+
+        // Seller Order status update (one-tap next step or direct stage tap) + Supabase sync
+        async function updateOrderStatusInCloud(order) {
+          if (!isCloudConfigured || !supabase) return;
+          try {
+            const { error } = await supabase
+              .from("orders")
+              .update({ status: order.status })
+              .eq("id", order.id);
+            if (error) throw error;
+          } catch (err) {
+            console.warn("Cloud order status update failed:", err);
+            showToast("Saved locally — cloud sync failed: " + (err.message || err));
+          }
+        }
+
         document.getElementById("seller-orders-list").addEventListener("click", function (e) {
-          const btn = e.target.closest("[data-cycle-order]");
-          if (!btn) return;
-          const order = state.orders.find(function (o) { return o.id === btn.dataset.cycleOrder; });
-          if (!order) return;
-          const flow = ["Paid", "Packed", "Dispatched"];
-          order.status = flow[(flow.indexOf(order.status) + 1) % flow.length];
+          const advanceBtn = e.target.closest("[data-advance-order]");
+          const stepBtn = e.target.closest("[data-set-order-status]");
+          const targetId = advanceBtn ? advanceBtn.dataset.advanceOrder : (stepBtn ? stepBtn.dataset.setOrderStatus : null);
+          const nextStatus = advanceBtn ? advanceBtn.dataset.nextStatus : (stepBtn ? stepBtn.dataset.status : null);
+          if (!targetId || !nextStatus) return;
+
+          const order = state.orders.find(function (o) { return String(o.id) === String(targetId); });
+          if (!order || order.status === nextStatus) return;
+          order.status = nextStatus;
           persistState();
           renderSellerDashboard();
-          showToast("Order " + order.receipt + " marked " + order.status);
+          updateOrderStatusInCloud(order);
+          const label = nextStatus === "Pending" ? "Ordered (Pending)" : nextStatus;
+          showToast("Order " + order.receipt + " marked " + label);
         });
 
         // Keyboard navigation & resize
@@ -2204,7 +2306,7 @@ try { inject(); } catch (_e) {}
                 delivery: o.delivery || "CBD Pickup (Free)",
                 items: Array.isArray(o.items) ? o.items : [],
                 total: o.total || 0,
-                status: o.status || "Paid",
+                status: o.status || "Pending",
                 time: o.created_at ? new Date(o.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ""
               };
             });

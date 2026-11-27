@@ -1,13 +1,27 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "";
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || "";
+const rawUrl = String(import.meta.env.VITE_SUPABASE_URL || "")
+  .trim()
+  .replace(/^[\["'`]+|[\]"'`]+$/g, "")
+  .trim();
+const supabaseUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : "";
+const supabaseAnonKey = String(import.meta.env.VITE_SUPABASE_ANON_KEY || "").trim();
 
-export const isCloudConfigured = Boolean(supabaseUrl && supabaseAnonKey);
-export const supabase = isCloudConfigured ? createClient(supabaseUrl, supabaseAnonKey) : null;
+let client = null;
+if (supabaseUrl && supabaseAnonKey) {
+  try {
+    client = createClient(supabaseUrl, supabaseAnonKey);
+  } catch (err) {
+    console.warn("Supabase client init failed; running in local mode:", err);
+    client = null;
+  }
+}
 
-export const SELLER_EMAIL = (import.meta.env.VITE_SELLER_EMAIL || "joshuakipkirui04@gmail.com").toLowerCase();
-export const WHATSAPP_PHONE = import.meta.env.VITE_WHATSAPP_PHONE || "254718324298";
+export const isCloudConfigured = Boolean(client);
+export const supabase = client;
+
+export const SELLER_EMAIL = (import.meta.env.VITE_SELLER_EMAIL || "joshuakipkirui04@gmail.com").trim().toLowerCase();
+export const WHATSAPP_PHONE = String(import.meta.env.VITE_WHATSAPP_PHONE || "254718324298").replace(/\D/g, "");
 
 export async function uploadGarmentBlob(dataUrl, prefix = "garment") {
   if (!supabase) return dataUrl;

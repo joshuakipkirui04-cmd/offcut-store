@@ -755,7 +755,30 @@
         </div>
 
         <!-- TAB 3: ORDERS -->
-        <div id="seller-panel-orders" class="hidden space-y-3">
+        <div id="seller-panel-orders" class="hidden space-y-4">
+          <div class="seller-card rounded-2xl border p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#f8fafc]">Order Fulfillment Pipeline</p>
+              <p class="text-[11px] text-[#94a3b8] mt-0.5">Ordered → Confirm Paid → Packed → Dispatched (tap any step to update &amp; sync)</p>
+            </div>
+            <div id="seller-order-filters" class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-order-filter="All" class="order-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-[#2563eb] text-white transition-colors">
+                All (<span data-count="All">0</span>)
+              </button>
+              <button type="button" data-order-filter="Pending" class="order-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border border-amber-400/40 text-amber-300 bg-amber-500/10 hover:bg-amber-500/20 transition-colors">
+                Ordered (<span data-count="Pending">0</span>)
+              </button>
+              <button type="button" data-order-filter="Paid" class="order-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border border-emerald-400/40 text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 transition-colors">
+                Paid (<span data-count="Paid">0</span>)
+              </button>
+              <button type="button" data-order-filter="Packed" class="order-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border border-purple-400/40 text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 transition-colors">
+                Packed (<span data-count="Packed">0</span>)
+              </button>
+              <button type="button" data-order-filter="Dispatched" class="order-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border border-sky-400/40 text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 transition-colors">
+                Dispatched (<span data-count="Dispatched">0</span>)
+              </button>
+            </div>
+          </div>
           <div id="seller-orders-list" class="space-y-3"></div>
         </div>
       </div>

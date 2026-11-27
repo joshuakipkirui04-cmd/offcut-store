@@ -1492,7 +1492,7 @@ try { inject(); } catch (_e) {}
           const name = document.getElementById("garment-name-input").value.trim();
           const price = Number(document.getElementById("garment-price-input").value);
           const category = document.getElementById("garment-category-input").value;
-          const color = document.getElementById("garment-color-input").value || "Black";
+          const color = "Multi";
           const stock = Math.max(1, Number(document.getElementById("garment-stock-input").value) || 1);
           const desc = document.getElementById("garment-desc-input").value.trim();
           const sizes = Array.from(document.querySelectorAll(".upload-size-cb:checked")).map(function (cb) {
@@ -2327,21 +2327,7 @@ try { inject(); } catch (_e) {}
         renderBuyerView();
       });
 
-      document.getElementById("shopall-color-bar").addEventListener("click", function (e) {
-        const btn = e.target.closest("[data-color]");
-        if (!btn) return;
-        state.colorFilter = btn.dataset.color;
-        arcIdx = 0;
-        document.querySelectorAll(".color-chip").forEach(function (chip) {
-          const active = chip.dataset.color === state.colorFilter;
-          chip.className =
-            "color-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] transition-colors " +
-            (active
-              ? "font-bold uppercase tracking-[0.1em] bg-[#141416] text-white"
-              : "font-semibold border border-black/15 bg-white text-[#141416] hover:border-black/40");
-        });
-        renderBuyerView();
-      });
+
 
       /* Magnetic Cursor Ring + Garment-Synced Mood Spotlight (60fps GPU, zero lag) */
       (function initMagneticCursor() {

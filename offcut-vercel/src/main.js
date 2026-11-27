@@ -2,8 +2,8 @@ import "./styles.css";
 import { inject } from "@vercel/analytics";
 import { supabase, isCloudConfigured, SELLER_EMAIL as ENV_SELLER_EMAIL, WHATSAPP_PHONE as ENV_WHATSAPP_PHONE, uploadGarmentBlob } from "./supabaseClient.js";
 
-// Enable Vercel Web Analytics (zero-lag visitor tracking once enabled in Vercel Dashboard)
-inject();
+// Enable Vercel Web Analytics safely
+try { inject(); } catch (_e) {}
 
 (function () {
       const STORAGE_KEY = "offcut_kenya_store_v4";
@@ -989,7 +989,7 @@ inject();
           e.currentTarget.textContent = isPw ? "Hide" : "Show";
         });
 
-        document.getElementById("account-login-form").addEventListener("submit", function (e) {
+        document.getElementById("account-login-form").addEventListener("submit", async function (e) {
           e.preventDefault();
           const email = document.getElementById("account-email-input").value.trim().toLowerCase();
           const pw = document.getElementById("account-password-input").value.trim();
@@ -1001,6 +1001,34 @@ inject();
             return;
           }
 
+          // Production Supabase Auth sign-in (gives a real JWT so Seller uploads & edits sync to all phones!)
+          if (isCloudConfigured && supabase) {
+            const { data, error } = await supabase.auth.signInWithPassword({ email: email, password: pw });
+            if (error || !data || !data.user) {
+              err.textContent = (error && error.message) || "Invalid email or password.";
+              err.classList.remove("hidden");
+              return;
+            }
+            const isSeller = email === SELLER_EMAIL;
+            const meta = data.user.user_metadata || {};
+            state.user = {
+              name: meta.full_name || (isSeller ? "Joshua (Seller)" : email.split("@")[0]),
+              email: email,
+              phone: meta.phone || (isSeller ? "0718324298" : ""),
+              isSeller: isSeller
+            };
+            state.sellerUnlocked = isSeller;
+            err.classList.add("hidden");
+            persistState();
+            updateAccountUI();
+            document.getElementById("account-modal").classList.add("hidden");
+            setMode(isSeller ? "seller" : "buyer");
+            showToast(isSeller ? "Signed in to Cloud — Seller Mode unlocked!" : "Signed in as " + state.user.name, "mpesa");
+            syncFromSupabase();
+            return;
+          }
+
+          // Local fallback when Supabase env vars are not set
           if (email === SELLER_EMAIL) {
             if (pw !== state.sellerPassword) {
               err.textContent = "Incorrect password. Please try again.";
@@ -1032,7 +1060,7 @@ inject();
               err.classList.remove("hidden");
               return;
             }
-            const autoName = email.split("@")[0].replace(/[._-]+/g, " ").replace(/\w/g, function (c) { return c.toUpperCase(); });
+            const autoName = email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, function (c) { return c.toUpperCase(); });
             const newAcc = { name: autoName, email: email, phone: "", password: pw };
             state.accounts.push(newAcc);
             state.user = { name: newAcc.name, email: newAcc.email, phone: "", isSeller: false };
@@ -1047,7 +1075,7 @@ inject();
           showToast("Signed in as " + state.user.name);
         });
 
-        document.getElementById("account-signup-form").addEventListener("submit", function (e) {
+        document.getElementById("account-signup-form").addEventListener("submit", async function (e) {
           e.preventDefault();
           const name = document.getElementById("signup-name-input").value.trim();
           const email = document.getElementById("signup-email-input").value.trim().toLowerCase();
@@ -1076,6 +1104,18 @@ inject();
             return;
           }
 
+          if (isCloudConfigured && supabase) {
+            const { error: signUpErr } = await supabase.auth.signUp({
+              email: email,
+              password: pw,
+              options: { data: { full_name: name, phone: phone } }
+            });
+            if (signUpErr) {
+              err.textContent = signUpErr.message || "Could not create account.";
+              err.classList.remove("hidden");
+              return;
+            }
+          }
           const newAcc = { name: name, email: email, phone: phone, password: pw };
           state.accounts.push(newAcc);
           state.user = { name: name, email: email, phone: phone, isSeller: false };
@@ -1110,7 +1150,10 @@ inject();
           }
         });
 
-        document.getElementById("account-logout-btn").addEventListener("click", function () {
+        document.getElementById("account-logout-btn").addEventListener("click", async function () {
+          if (isCloudConfigured && supabase) {
+            try { await supabase.auth.signOut(); } catch (_e) {}
+          }
           state.user = null;
           state.sellerUnlocked = false;
           persistState();
@@ -1582,7 +1625,7 @@ inject();
           if (!state.bulkQueue.length) return;
           const count = state.bulkQueue.length;
           state.bulkQueue.slice().reverse().forEach(function (item, idx) {
-            state.products.unshift({
+            const created = {
               id: "bulk-" + Date.now() + "-" + idx,
               name: item.name.trim() || "New Piece",
               price: Math.max(100, Number(item.price) || 2500),
@@ -1592,8 +1635,11 @@ inject();
               sizes: ["S", "M", "L", "XL"],
               stock: Math.max(1, Number(item.stock) || 5),
               description: "Batch-uploaded via Seller Studio.",
-              image: item.image
-            });
+              image: item.image,
+              backImage: null
+            };
+            state.products.unshift(created);
+            saveProductToCloud(created);
           });
           state.bulkQueue = [];
           state.hoveredIdx = 0;
@@ -1699,6 +1745,7 @@ inject();
             const p = state.products.find(function (x) { return x.id === dec.dataset.invStockDec; });
             if (p) {
               p.stock = Math.max(0, p.stock - 1);
+              updateProductInCloud(p);
               persistState();
               renderSellerDashboard();
             }
@@ -1706,6 +1753,7 @@ inject();
             const p = state.products.find(function (x) { return x.id === inc.dataset.invStockInc; });
             if (p) {
               p.stock += 1;
+              updateProductInCloud(p);
               persistState();
               renderSellerDashboard();
             }
@@ -1729,6 +1777,7 @@ inject();
             }
           } else if (del) {
             const id = del.dataset.invDelete;
+            deleteProductInCloud(id);
             state.products = state.products.filter(function (x) { return x.id !== id; });
             state.invSelected = state.invSelected.filter(function (x) { return x !== id; });
             persistState();
@@ -1754,6 +1803,7 @@ inject();
             const prod = state.products.find(function (x) { return x.id === catSelect.dataset.invCat; });
             if (prod) {
               prod.category = catSelect.value;
+              updateProductInCloud(prod);
               persistState();
               renderSellerDashboard();
               syncCategoryUI();
@@ -1767,6 +1817,7 @@ inject();
           const val = Number(priceInput.value);
           if (p && val >= 100) {
             p.price = val;
+            updateProductInCloud(p);
             persistState();
             showToast("Updated price for " + p.name);
           }
@@ -2111,13 +2162,13 @@ inject();
       async function saveProductToCloud(product) {
         if (!isCloudConfigured || !supabase) return;
         try {
-          const imageUrl = product.image.startsWith("data:")
+          const imageUrl = product.image && product.image.startsWith("data:")
             ? await uploadGarmentBlob(product.image, "front")
             : product.image;
           const backUrl = product.backImage && product.backImage.startsWith("data:")
             ? await uploadGarmentBlob(product.backImage, "back")
             : product.backImage || null;
-          const { data } = await supabase
+          const { data, error } = await supabase
             .from("products")
             .insert({
               name: product.name,
@@ -2133,13 +2184,46 @@ inject();
             })
             .select()
             .single();
+          if (error) throw error;
           if (data && data.id) {
             product.id = data.id;
             product.image = imageUrl;
             product.backImage = backUrl;
+            persistState();
+            renderSellerDashboard();
+            renderBuyerView();
+            showToast("Synced to Cloud — now visible on all phones!", "mpesa");
           }
         } catch (err) {
-          console.warn("Cloud product save failed (kept locally):", err);
+          console.error("Cloud product save failed:", err);
+          showToast("Cloud sync error: " + (err && err.message ? err.message : "Sign out and sign in with your Supabase password."));
+        }
+      }
+
+      async function updateProductInCloud(product) {
+        if (!isCloudConfigured || !supabase || !product || !product.id) return;
+        if (!/^[0-9a-f-]{36}$/i.test(String(product.id))) return;
+        try {
+          await supabase
+            .from("products")
+            .update({
+              price: product.price,
+              category: product.category,
+              stock: product.stock
+            })
+            .eq("id", product.id);
+        } catch (err) {
+          console.warn("Cloud update skipped:", err);
+        }
+      }
+
+      async function deleteProductInCloud(productId) {
+        if (!isCloudConfigured || !supabase || !productId) return;
+        if (!/^[0-9a-f-]{36}$/i.test(String(productId))) return;
+        try {
+          await supabase.from("products").delete().eq("id", productId);
+        } catch (err) {
+          console.warn("Cloud delete skipped:", err);
         }
       }
 
@@ -2169,13 +2253,13 @@ inject();
       }
 
       window.__offcutCloud = { syncFromSupabase, saveProductToCloud, triggerLiveMpesaStkPush };
-      syncFromSupabase();
 
       bindEvents();
       initSpatialHero();
       updateAccountUI();
       renderCart();
       renderBuyerView();
+      syncFromSupabase();
 
       document.getElementById("tab-buyer-showroom").addEventListener("click", function () { setBuyerTab("showroom"); });
       document.getElementById("tab-buyer-shopall").addEventListener("click", function () { setBuyerTab("shopall"); });

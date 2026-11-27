@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offcut — Nairobi Streetwear Showroom</title>
+  <meta name="description" content="Offcut Nairobi — Curated heavyweight streetwear, instant M-Pesa checkout, and same-day Nairobi delivery." />
+  <meta property="og:title" content="Offcut — Nairobi Streetwear Showroom" />
+  <meta property="og:description" content="Shop limited-run streetwear drops in Nairobi with instant M-Pesa checkout and WhatsApp support." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="/og-cover.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#f6f3ee" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=UnifrakturMaguntia&display=swap"
+    rel="stylesheet"
+  />
+  
+</head>
+<body class="bg-spotlight flex flex-col min-h-screen">
+  <!-- Garment-Synced Mood Lighting + Magnetic Cursor Ring -->
+  <div id="cursor-glow-layer" aria-hidden="true"><div id="mood-ambient-wash"></div><div id="cursor-glow-orb"></div></div>
+  <div id="cursor-ring" aria-hidden="true"></div>
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <!-- Slim Cobalt Blue SELLER MODE Banner (only visible in Seller Mode) -->
+  <div id="seller-mode-banner" class="hidden bg-[#2563eb] text-white border-b border-blue-400/40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.16em]">
+        <span class="inline-block w-2 h-2 rounded-full bg-white"></span>
+        <span>SELLER MODE</span>
+        <span class="hidden sm:inline font-normal tracking-[0.06em] text-blue-100">— Store Admin Studio</span>
+      </div>
+      <button
+        id="banner-exit-seller-btn"
+        type="button"
+        class="px-3.5 py-1 rounded-full bg-[#0f1117] text-white border border-white/25 text-[10px] font-bold uppercase tracking-[0.14em] hover:bg-slate-900 transition-colors"
+      >
+        ← Back to Shop
+      </button>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-black/10 bg-white/80 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-y-2 gap-x-2">
+      <!-- Visible Buyer Tabs: Showroom | Shop All (Row 2 centered on mobile; Left on desktop) -->
+      <div class="order-3 w-full flex justify-center sm:order-1 sm:w-auto sm:justify-start items-center gap-2">
+        <div id="buyer-nav-tabs" class="inline-flex items-center gap-1 bg-black/[0.05] border border-black/10 p-1 rounded-full">
+          <button
+            id="tab-buyer-showroom"
+            type="button"
+            class="px-3 sm:px-3.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.12em] bg-[#141416] text-white transition-colors"
+          >
+            Showroom
+          </button>
+          <button
+            id="tab-buyer-shopall"
+            type="button"
+            class="px-3 sm:px-3.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.12em] text-[#6b6660] hover:text-[#141416] transition-colors"
+          >
+            Shop All
+          </button>
+        </div>
+        <span id="header-mode-tag" class="hidden text-[11px] font-medium uppercase tracking-[0.14em] text-[#6b6660]">
+          ● Seller Mode
+        </span>
+      </div>
+
+      <!-- Brand Wordmark (Row 1 Left on mobile; Center on desktop) -->
+      <button
+        id="brand-logo-btn"
+        type="button"
+        class="order-1 sm:order-2 font-logo text-3xl sm:text-4xl tracking-wide text-[#141416] leading-none select-none"
+        aria-label="Offcut Home"
+      >
+        Offcut
+      </button>
+
+      <!-- Right Controls: Cart & Profile (Row 1 Right on mobile; Right on desktop) -->
+      <div class="order-2 sm:order-3 flex items-center gap-2">
+        <button
+          id="open-cart-btn"
+          type="button"
+          class="pill-btn px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] flex items-center gap-2"
+        >
+          <span>Cart</span>
+          <span
+            id="cart-count-badge"
+            class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#a32424] text-[#f2f0ec] text-[10px] font-bold"
+          >0</span>
+        </button>
+
+        <button
+          id="open-account-btn"
+          type="button"
+          class="w-9 h-9 rounded-full border border-black/20 hover:border-black flex items-center justify-center text-[#141416] hover:bg-black/5 transition-colors"
+          aria-label="Account and Login"
+          title="Login / Profile"
+        >
+          <span id="account-avatar-label" class="text-xs font-bold uppercase hidden"></span>
+          <svg id="account-avatar-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 flex flex-col">
+    <!-- ==================== BUYER VIEW (Editorial Hero + Scrollable Catalog) ==================== -->
+    <section id="buyer-section" class="flex-1 flex flex-col">
+      <!-- TAB 1: SHOWROOM (Bright Sunlit Minimalist Gallery — 100% Focus on Clothes) -->
+      <div id="buyer-tab-showroom" class="relative h-[calc(100dvh-96px)] sm:h-[calc(100dvh-64px)] w-full flex flex-col justify-between overflow-hidden bg-[#f6f3ee]">
+        <!-- Desktop 16:9 Sunlit Light-Oak Wardrobe (Untouched on Desktop) -->
+        <img
+          src="/images/wardrobe-desktop.webp"
+          alt="Offcut Sunlit Gallery Showroom"
+          class="hidden sm:block absolute inset-0 w-full h-full object-cover object-center opacity-95"
+        />
+        <!-- Mobile 9:16 Portrait Sunlit Light-Oak Wardrobe (Visible on Phones) -->
+        <img
+          src="/images/wardrobe-mobile.webp"
+          alt="Offcut Mobile Boutique Wardrobe"
+          class="block sm:hidden absolute inset-0 w-full h-full object-cover object-center opacity-95"
+        />
+        <div class="block sm:hidden absolute inset-0 bg-[#f6f3ee]/20"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-white/25 via-transparent to-[#f6f3ee]/45"></div>
+
+        <!-- Foreground Floating Gallery UI -->
+        <div class="relative z-10 max-w-6xl w-full mx-auto px-4 sm:px-6 pt-3 pb-14 sm:pt-4 sm:pb-14 h-full flex flex-col justify-between gap-2 sm:gap-3">
+            <!-- Centered Frosted Category Bar (Single-line on phones; unchanged on desktop) -->
+            <div class="flex justify-center w-full">
+              <div id="spatial-top-tabs" class="glass-panel inline-flex flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar max-w-full justify-start sm:justify-center items-center gap-0.5 sm:gap-1 p-1 rounded-full">
+                <button type="button" data-spatial-cat="All" class="spatial-tab shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.1em] sm:tracking-[0.12em] bg-[#141416] text-white">All</button>
+                <button type="button" data-spatial-cat="Tees" class="spatial-tab shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[#524d47] hover:text-[#141416]">Tees</button>
+                <button type="button" data-spatial-cat="Hoodies" class="spatial-tab shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[#524d47] hover:text-[#141416]">Hoodies</button>
+                <button type="button" data-spatial-cat="Jackets" class="spatial-tab shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[#524d47] hover:text-[#141416]">Jackets</button>
+                <button type="button" data-spatial-cat="New Drops" class="spatial-tab shrink-0 whitespace-nowrap px-3 sm:px-4 py-1 sm:py-1.5 rounded-full text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[#524d47] hover:text-[#141416]">New Drops</button>
+              </div>
+            </div>
+
+            <!-- Centered Full-Width 3D Floating Garment Arc (Clothes Take 100% Spotlight) -->
+            <div class="relative max-w-5xl mx-auto w-full flex-1 min-h-0">
+              <div id="spatial-arc-stage" class="arc-stage"></div>
+
+              <!-- Bold High-Contrast Prev / Next Arrows -->
+              <button
+                id="arc-prev-btn"
+                type="button"
+                class="absolute left-1.5 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#141416]/90 hover:bg-[#141416] text-white border-2 border-white/80 shadow-2xl flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+                aria-label="Previous garment"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+              <button
+                id="arc-next-btn"
+                type="button"
+                class="absolute right-1.5 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-[#141416]/90 hover:bg-[#141416] text-white border-2 border-white/80 shadow-2xl flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
+                aria-label="Next garment"
+              >
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 18l6-6-6-6" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Floating Frosted-White Bottom Quick-Shop Dock -->
+            <div class="glass-panel rounded-2xl px-3.5 py-2.5 sm:px-5 sm:py-3.5 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
+              <!-- Active Piece Info -->
+              <div class="flex items-center gap-3 min-w-0">
+                <img
+                  id="dock-img"
+                  src="/images/tee-black-front.png"
+                  alt="Selected garment"
+                  class="w-12 h-14 rounded-xl object-contain bg-[#f4f1ec] p-1 border border-black/10 shrink-0"
+                />
+                <div class="min-w-0">
+                  <p id="dock-meta" class="text-[10px] uppercase tracking-[0.16em] text-[#b91c1c] font-bold">Tees · 8 Left</p>
+                  <h2 id="dock-name" class="font-editorial italic text-xl sm:text-2xl text-[#141416] truncate leading-tight">Heavy Blank Tee — Washed Black</h2>
+                  <p id="dock-price" class="text-xs font-extrabold text-[#141416]">KSh 2,800</p>
+                </div>
+              </div>
+
+              <!-- Interactive Size Picker on Dock -->
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] uppercase tracking-[0.14em] text-[#6b6660] font-semibold hidden sm:inline">Size</span>
+                <div id="dock-sizes" class="flex items-center gap-1.5"></div>
+              </div>
+
+              <!-- Direct Quick-Shop Actions -->
+              <div class="flex items-center gap-2 w-full sm:w-auto">
+                <button
+                  id="dock-add-btn"
+                  type="button"
+                  class="flex-1 sm:flex-none px-5 py-2.5 rounded-full bg-[#141416] text-white hover:bg-[#2c2c30] text-[11px] font-bold uppercase tracking-[0.14em] transition-colors"
+                >
+                  + Add to Bag
+                </button>
+                <button
+                  id="dock-mpesa-btn"
+                  type="button"
+                  class="flex-1 sm:flex-none px-5 py-2.5 rounded-full bg-[#38a124] hover:bg-[#2f8c1d] text-white text-[11px] font-bold uppercase tracking-[0.14em] transition-colors"
+                >
+                  M-Pesa
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      <!-- TAB 2: SHOP ALL (Clean Full Scrollable Catalog) -->
+      <div id="buyer-tab-shopall" class="hidden flex-1 w-full">
+        <div id="shop-catalog" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-6 pb-24">
+        <!-- Clean Catalog Header: Category Pills + Search + Sort -->
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-black/10">
+          <div id="shopall-cat-bar" class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-shopall-cat="All" class="shopall-cat px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.12em] font-bold bg-[#141416] text-white">All</button>
+            <button type="button" data-shopall-cat="Tees" class="shopall-cat px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.12em] font-semibold border border-black/15 text-[#524d47] hover:text-[#141416] bg-white">Tees</button>
+            <button type="button" data-shopall-cat="Hoodies" class="shopall-cat px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.12em] font-semibold border border-black/15 text-[#524d47] hover:text-[#141416] bg-white">Hoodies</button>
+            <button type="button" data-shopall-cat="Jackets" class="shopall-cat px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.12em] font-semibold border border-black/15 text-[#524d47] hover:text-[#141416] bg-white">Jackets</button>
+            <button type="button" data-shopall-cat="New Drops" class="shopall-cat px-3.5 py-1.5 rounded-full text-[11px] uppercase tracking-[0.12em] font-semibold border border-black/15 text-[#524d47] hover:text-[#141416] bg-white">New Drops</button>
+          </div>
+
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input
+              id="buyer-search-input"
+              type="search"
+              placeholder="Search clothes..."
+              class="flex-1 sm:w-56 bg-white border border-black/15 rounded-full px-3.5 py-1.5 text-xs text-[#141416] placeholder:text-[#6b6660] focus:outline-none focus:border-black/40"
+            />
+            <select
+              id="grid-sort-select"
+              class="bg-white border border-black/15 rounded-full px-3 py-1.5 text-xs text-[#141416] focus:outline-none"
+            >
+              <option value="newest">Newest</option>
+              <option value="price-asc">Price: Low → High</option>
+              <option value="price-desc">Price: High → Low</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <p id="grid-result-count" class="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6b6660]">Showing 6 garments</p>
+          <div id="shopall-color-bar" class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#6b6660] mr-1">Color</span>
+            <button type="button" data-color="All" class="color-chip px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.1em] bg-[#141416] text-white">All</button>
+            <button type="button" data-color="Black" class="color-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold border border-black/15 bg-white text-[#141416]"><span class="w-2.5 h-2.5 rounded-full bg-[#1c1c1e] border border-black/20"></span>Black</button>
+            <button type="button" data-color="Charcoal" class="color-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold border border-black/15 bg-white text-[#141416]"><span class="w-2.5 h-2.5 rounded-full bg-[#52525b]"></span>Charcoal</button>
+            <button type="button" data-color="Sand" class="color-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold border border-black/15 bg-white text-[#141416]"><span class="w-2.5 h-2.5 rounded-full bg-[#d6c7b2] border border-black/15"></span>Sand</button>
+            <button type="button" data-color="Crimson" class="color-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold border border-black/15 bg-white text-[#141416]"><span class="w-2.5 h-2.5 rounded-full bg-[#991b1b]"></span>Crimson</button>
+            <button type="button" data-color="Olive" class="color-chip inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold border border-black/15 bg-white text-[#141416]"><span class="w-2.5 h-2.5 rounded-full bg-[#4d5d42]"></span>Olive</button>
+          </div>
+        </div>
+        <div id="product-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SELLER PORTAL VIEW ==================== -->
+    <section id="seller-section" class="hidden flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+      <!-- Seller Access Gate -->
+      <div id="seller-auth-gate" class="seller-card max-w-md mx-auto my-8 bg-[#171a22] border border-blue-500/30 rounded-2xl p-6 sm:p-8 shadow-2xl">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-blue-300 bg-blue-500/15 border border-blue-400/35 px-2.5 py-1 rounded-full">
+            Seller Mode
+          </span>
+          <span class="text-[11px] text-slate-400">Private Studio</span>
+        </div>
+        <h1 class="font-editorial italic text-3xl text-[#f2f0ec] mb-2">Access Your Clothing Rack</h1>
+        <p class="text-xs text-[#97948e] leading-relaxed mb-5">
+          Private seller access. Enter your shop name and password to upload clothes, manage stock, and view M-Pesa orders.
+        </p>
+        <form id="seller-login-form" class="space-y-4">
+          <div>
+            <label for="seller-shop-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
+              Seller / Shop Name
+            </label>
+            <input
+              id="seller-shop-input"
+              type="text"
+              value="Offcut Nairobi"
+              required
+              class="w-full bg-[#131315] border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-[#f2f0ec] focus:outline-none focus:border-white/40"
+            />
+          </div>
+          <div>
+            <label for="seller-pin-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
+              Seller Password
+            </label>
+            <input
+              id="seller-pin-input"
+              type="password"
+              placeholder="Enter password"
+              autocomplete="current-password"
+              maxlength="24"
+              required
+              class="w-full bg-[#131315] border border-white/15 rounded-xl px-3.5 py-2.5 text-sm tracking-[0.2em] text-[#f2f0ec] placeholder:tracking-normal placeholder:text-[#97948e] focus:outline-none focus:border-white/40"
+            />
+            <p id="seller-login-error" class="hidden text-xs text-red-400 mt-1.5">Incorrect password. Please try again.</p>
+          </div>
+          <div class="flex items-center gap-2.5 pt-1">
+            <button
+              id="seller-gate-back-btn"
+              type="button"
+              class="px-4 py-2.5 rounded-full border border-white/15 text-xs font-medium uppercase tracking-[0.12em] text-[#97948e] hover:text-[#f2f0ec]"
+            >
+              Back
+            </button>
+            <button
+              type="submit"
+              class="flex-1 py-2.5 rounded-full bg-[#2563eb] text-white text-xs font-bold uppercase tracking-[0.14em] hover:bg-blue-500 transition-colors"
+            >
+              Unlock Seller Mode
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Seller Dashboard (Unlocked) -->
+      <div id="seller-dashboard" class="hidden space-y-6">
+        <!-- Seller Header & KPIs -->
+        <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-blue-300 bg-blue-500/15 border border-blue-400/35 px-2.5 py-0.5 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                Seller Mode
+              </span>
+              <span class="text-[10px] uppercase tracking-[0.16em] text-slate-400">Admin Workspace</span>
+            </div>
+            <h1 id="seller-welcome-title" class="font-editorial italic text-3xl text-[#f2f0ec]">Offcut Nairobi</h1>
+          </div>
+
+        </div>
+
+        <!-- Stats Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="seller-card bg-[#171a22] border border-white/10 rounded-xl p-4">
+            <p class="text-[10px] uppercase tracking-[0.14em] text-slate-400">Active Listings</p>
+            <p id="stat-listings" class="text-2xl font-semibold text-[#f2f0ec] mt-1">6</p>
+          </div>
+          <div class="seller-card bg-[#171a22] border border-white/10 rounded-xl p-4">
+            <p class="text-[10px] uppercase tracking-[0.14em] text-slate-400">M-Pesa Revenue</p>
+            <p id="stat-revenue" class="text-2xl font-semibold text-[#43b02a] mt-1">KSh 5,800</p>
+          </div>
+          <div class="seller-card bg-[#171a22] border border-white/10 rounded-xl p-4">
+            <p class="text-[10px] uppercase tracking-[0.14em] text-slate-400">Paid Orders</p>
+            <p id="stat-orders" class="text-2xl font-semibold text-amber-300 mt-1">1</p>
+          </div>
+          <div class="seller-card bg-[#171a22] border border-white/10 rounded-xl p-4">
+            <p class="text-[10px] uppercase tracking-[0.14em] text-slate-400">Speed Mode</p>
+            <p class="text-sm font-semibold text-[#f2f0ec] mt-2 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-[#43b02a]"></span>
+              60 FPS GPU Rail
+            </p>
+          </div>
+        </div>
+
+        <!-- Seller Sub-Tabs -->
+        <div class="flex items-center gap-2 border-b border-white/10 pb-3 overflow-x-auto">
+          <button
+            id="tab-upload-btn"
+            type="button"
+            class="seller-tab px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-[0.12em] bg-[#2563eb] text-white"
+          >
+            + Upload Clothes
+          </button>
+          <button
+            id="tab-inventory-btn"
+            type="button"
+            class="seller-tab px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.12em] text-[#97948e] hover:text-[#f2f0ec]"
+          >
+            Inventory (<span id="tab-inv-count">6</span>)
+          </button>
+          <button
+            id="tab-orders-btn"
+            type="button"
+            class="seller-tab px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-[0.12em] text-[#97948e] hover:text-[#f2f0ec]"
+          >
+            M-Pesa Orders (<span id="tab-orders-count">1</span>)
+          </button>
+        </div>
+
+        <!-- TAB 1: UPLOAD CLOTHES (Single + Bulk Quick-Upload) -->
+        <div id="seller-panel-upload" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex items-center gap-1.5 bg-white border border-slate-300 p-1 rounded-full">
+              <button
+                id="upload-mode-single-btn"
+                type="button"
+                class="px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-[0.12em] bg-[#2563eb] text-white"
+              >
+                Single Piece
+              </button>
+              <button
+                id="upload-mode-bulk-btn"
+                type="button"
+                class="px-3.5 py-1.5 rounded-full text-[11px] font-bold uppercase tracking-[0.12em] text-slate-600 hover:text-[#0f172a]"
+              >
+                ⚡ Bulk Quick-Upload
+              </button>
+            </div>
+            <p class="text-xs text-slate-600">
+              Drop multiple photos at once — names &amp; categories auto-fill and compress automatically.
+            </p>
+          </div>
+
+          <!-- BULK QUICK-UPLOAD PANEL -->
+          <div id="bulk-upload-wrap" class="hidden space-y-4">
+            <div class="seller-card rounded-2xl border p-5 space-y-4">
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <label
+                  for="bulk-files-input"
+                  class="flex-1 cursor-pointer border-2 border-dashed border-slate-400 hover:border-[#1d4ed8] rounded-xl p-5 text-center bg-slate-50 transition-colors"
+                >
+                  <input id="bulk-files-input" type="file" accept="image/*" multiple class="hidden" />
+                  <p class="text-sm font-bold text-[#0f172a]">Select 5, 10, or 30 Clothing Photos at Once</p>
+                  <p class="text-xs text-slate-600 mt-1">Auto-detects name &amp; category from filename · Auto-compresses for zero lag</p>
+                </label>
+                <button
+                  id="bulk-demo-batch-btn"
+                  type="button"
+                  class="px-4 py-3 rounded-xl border border-[#0f2a5c] text-[#0f2a5c] hover:bg-[#0f2a5c] hover:text-white text-xs font-bold uppercase tracking-[0.12em] transition-colors whitespace-nowrap"
+                >
+                  Load 4-Item Demo Batch
+                </button>
+              </div>
+
+              <!-- One-Click Batch Defaults + Auto-Naming -->
+              <div class="bg-slate-100 border border-slate-200 rounded-xl p-3.5 flex flex-wrap items-end gap-3">
+                <div class="flex-1 min-w-[160px]">
+                  <label for="bulk-base-name" class="block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-600 mb-1">Batch Base Name (Auto #01, #02...)</label>
+                  <input id="bulk-base-name" type="text" placeholder="e.g. Vintage Graphic Tee" class="w-full rounded-lg border px-2.5 py-1.5 text-xs" />
+                </div>
+                <div class="w-28">
+                  <label for="bulk-default-price" class="block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-600 mb-1">Price (KSh)</label>
+                  <input id="bulk-default-price" type="number" min="100" step="50" value="2800" class="w-full rounded-lg border px-2.5 py-1.5 text-xs" />
+                </div>
+                <div class="flex-1 min-w-[120px]">
+                  <label for="bulk-default-category" class="block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-600 mb-1">Batch Category</label>
+                  <select id="bulk-default-category" class="w-full rounded-lg border px-2.5 py-1.5 text-xs">
+                  <option value="Tees">Tees</option>
+                  <option value="Hoodies">Hoodies</option>
+                  <option value="Jackets">Jackets</option>
+                  <option value="Jeans">Jeans</option>
+                  <option value="Trousers">Trousers</option>
+                  <option value="Shorts">Shorts</option>
+                  <option value="Shirts">Shirts</option>
+                  <option value="Dresses">Dresses</option>
+                  <option value="Shoes">Shoes</option>
+                  <option value="Bags">Bags</option>
+                  <option value="Caps &amp; Hats">Caps &amp; Hats</option>
+                  <option value="Accessories">Accessories</option>
+                  <option value="New Drops">New Drops</option>
+                  </select>
+                </div>
+                <div class="w-24">
+                  <label for="bulk-default-stock" class="block text-[10px] font-bold uppercase tracking-[0.12em] text-slate-600 mb-1">Stock Each</label>
+                  <input id="bulk-default-stock" type="number" min="1" max="99" value="5" class="w-full rounded-lg border px-2.5 py-1.5 text-xs" />
+                </div>
+                <button
+                  id="bulk-apply-defaults-btn"
+                  type="button"
+                  class="px-4 py-2 rounded-lg bg-[#2563eb] text-white text-[11px] font-bold uppercase tracking-[0.12em] hover:bg-blue-500"
+                >
+                  Apply to All
+                </button>
+              </div>
+
+              <!-- Queued Items Table/List -->
+              <div id="bulk-queue-list" class="space-y-2 max-h-[340px] overflow-y-auto pr-1"></div>
+
+              <!-- Optional Paste Names Box (1 name per line from WhatsApp/Notes) -->
+              <div id="bulk-paste-box" class="hidden bg-slate-100 border border-slate-200 rounded-xl p-3 space-y-2">
+                <div class="flex items-center justify-between">
+                  <label for="bulk-paste-textarea" class="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Paste Names (One per line)</label>
+                  <button id="bulk-paste-apply-btn" type="button" class="px-3 py-1 rounded-lg bg-[#2563eb] text-white text-[11px] font-bold hover:bg-blue-500">Apply Names</button>
+                </div>
+                <textarea id="bulk-paste-textarea" rows="3" placeholder="Washed Black Tee&#10;Olive Cargo Pants&#10;Vintage Denim Jacket" class="w-full rounded-lg border p-2 text-xs"></textarea>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
+                <div class="flex items-center gap-2">
+                  <button
+                    id="bulk-clear-btn"
+                    type="button"
+                    class="px-3.5 py-2 rounded-full border border-slate-300 text-xs font-semibold text-slate-600 hover:text-[#0f172a]"
+                  >
+                    Clear Queue
+                  </button>
+                  <button
+                    id="bulk-paste-toggle-btn"
+                    type="button"
+                    class="px-3.5 py-2 rounded-full border border-slate-400 text-xs font-semibold text-slate-300 hover:text-white"
+                  >
+                    Paste Names List
+                  </button>
+                </div>
+                <button
+                  id="bulk-publish-btn"
+                  type="button"
+                  disabled
+                  class="px-6 py-2.5 rounded-full bg-emerald-500 hover:bg-[#2563eb] text-white disabled:opacity-40 text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors"
+                >
+                  Publish All (0)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- SINGLE PIECE UPLOAD PANEL -->
+          <div id="single-upload-wrap" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <form id="upload-garment-form" class="seller-card lg:col-span-7 bg-[#171a22] border border-white/10 rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold uppercase tracking-[0.14em] text-[#f2f0ec]">List a New Piece</h2>
+              <span class="text-[11px] text-[#43b02a]">Auto-compresses photos</span>
+            </div>
+
+            <!-- Image Upload Dropzone -->
+            <div>
+              <label class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">Garment Photo</label>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <label
+                  for="garment-file-input"
+                  class="flex-1 cursor-pointer border border-dashed border-white/25 hover:border-white/50 rounded-xl p-4 text-center bg-[#131315] transition-colors"
+                >
+                  <input id="garment-file-input" type="file" accept="image/*" class="hidden" />
+                  <p class="text-xs font-medium text-[#f2f0ec]">Click to upload photo from device</p>
+                  <p id="upload-compression-info" class="text-[11px] text-[#97948e] mt-1">
+                    Resized &amp; compressed automatically to keep the site fast
+                  </p>
+                </label>
+                <button
+                  id="use-sample-photo-btn"
+                  type="button"
+                  class="px-3.5 py-2.5 rounded-xl border border-white/15 bg-white/5 hover:bg-white/10 text-[11px] uppercase tracking-[0.1em] text-[#f2f0ec] whitespace-nowrap"
+                >
+                  Cycle Studio Photo
+                </button>
+              </div>
+              <div class="mt-2.5 flex items-center justify-between gap-3 bg-white/5 border border-white/10 rounded-xl px-3.5 py-2">
+                <label for="garment-back-file-input" class="cursor-pointer text-xs text-slate-300 hover:text-white flex-1">
+                  <input id="garment-back-file-input" type="file" accept="image/*" class="hidden" />
+                  <span id="upload-back-info">+ Add Back Photo (Optional — for back prints)</span>
+                </label>
+                <button id="clear-back-photo-btn" type="button" class="hidden text-[11px] text-red-400 hover:underline">Clear</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="garment-name-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
+                  Item Name *
+                </label>
+                <input
+                  id="garment-name-input"
+                  type="text"
+                  required
+                  placeholder="e.g. Vintage Washed Zip Hoodie"
+                  class="w-full bg-[#131315] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-[#f2f0ec] focus:outline-none focus:border-white/40"
+                />
+              </div>
+              <div>
+                <label for="garment-price-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
+                  Price (KSh) *
+                </label>
+                <input
+                  id="garment-price-input"
+                  type="number"
+                  min="100"
+                  step="50"
+                  required
+                  placeholder="3500"
+                  class="w-full bg-[#131315] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-[#f2f0ec] focus:outline-none focus:border-white/40"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label for="garment-category-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
+                  Category
+                </label>
+                <select
+                  id="garment-category-input"
+                  class="w-full bg-[#131315] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-[#f2f0ec] focus:outline-none focus:border-white/40"
+                >
+                  <option value="Tees">Tees</option>
+                  <option value="Hoodies">Hoodies</option>
+                  <option value="Jackets">Jackets</option>
+                  <option value="Jeans">Jeans</option>
+                  <option value="Trousers">Trousers</option>
+                  <option value="Shorts">Shorts</option>
+                  <option value="Shirts">Shirts</option>
+                  <option value="Dresses">Dresses</option>
+                  <option value="Shoes">Shoes</option>
+                  <option value="Bags">Bags</option>
+                  <option value="Caps &amp; Hats">Caps &amp; Hats</option>
+                  <option value="Accessories">Accessories</option>
+                  <option value="New Drops">New Drops</option>
+                </select>
+              </div>
+              <div>
+                <label for="garment-color-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
+                  Color (Optional)
+                </label>
+                <select
+                  id="garment-color-input"
+                  class="w-full bg-[#131315] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-[#f2f0ec] focus:outline-none focus:border-white/40"
+                >
+                  <option value="Black">Black</option>
+                  <option value="Charcoal">Charcoal</option>
+                  <option value="Sand">Sand / Beige</option>
+                  <option value="Crimson">Crimson / Red</option>
+                  <option value="Olive">Olive / Green</option>
+                </select>
+              </div>
+              <div>
+                <label for="garment-stock-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
+                  Stock Qty
+                </label>
+                <input
+                  id="garment-stock-input"
+                  type="number"
+                  min="1"
+                  max="99"
+                  value="5"
+                  required
+                  class="w-full bg-[#131315] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-[#f2f0ec] focus:outline-none focus:border-white/40"
+                />
+              </div>
+            </div>
+
+            <div>
+              <span class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">Available Sizes</span>
+              <div id="upload-sizes-group" class="flex flex-wrap gap-2">
+                <label class="cursor-pointer">
+                  <input type="checkbox" value="S" checked class="peer sr-only upload-size-cb" />
+                  <span class="inline-block px-3.5 py-1.5 rounded-lg text-xs font-medium border border-white/15 text-[#97948e] peer-checked:bg-[#f2f0ec] peer-checked:text-[#131315] peer-checked:border-[#f2f0ec]">S</span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="checkbox" value="M" checked class="peer sr-only upload-size-cb" />
+                  <span class="inline-block px-3.5 py-1.5 rounded-lg text-xs font-medium border border-white/15 text-[#97948e] peer-checked:bg-[#f2f0ec] peer-checked:text-[#131315] peer-checked:border-[#f2f0ec]">M</span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="checkbox" value="L" checked class="peer sr-only upload-size-cb" />
+                  <span class="inline-block px-3.5 py-1.5 rounded-lg text-xs font-medium border border-white/15 text-[#97948e] peer-checked:bg-[#f2f0ec] peer-checked:text-[#131315] peer-checked:border-[#f2f0ec]">L</span>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="checkbox" value="XL" class="peer sr-only upload-size-cb" />
+                  <span class="inline-block px-3.5 py-1.5 rounded-lg text-xs font-medium border border-white/15 text-[#97948e] peer-checked:bg-[#f2f0ec] peer-checked:text-[#131315] peer-checked:border-[#f2f0ec]">XL</span>
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label for="garment-desc-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
+                Description
+              </label>
+              <textarea
+                id="garment-desc-input"
+                rows="2"
+                placeholder="Fabric weight, fit, condition or drop details..."
+                class="w-full bg-[#131315] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-[#f2f0ec] focus:outline-none focus:border-white/40"
+              ></textarea>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3 rounded-full bg-[#2563eb] text-white text-xs font-bold uppercase tracking-[0.14em] hover:bg-blue-500 transition-colors"
+            >
+              Publish to Live Storefront
+            </button>
+          </form>
+
+          <!-- Live Card Preview -->
+          <div class="seller-card lg:col-span-5 bg-[#171a22] border border-white/10 rounded-2xl p-5 sm:p-6 flex flex-col">
+            <p class="text-[11px] uppercase tracking-[0.14em] text-[#97948e] mb-3">Live Storefront Preview</p>
+            <div class="flex-1 flex flex-col items-center justify-center bg-[#131315] rounded-xl p-5 border border-slate-300">
+              <div class="w-48 h-64 rounded-lg overflow-hidden bg-[#18181b] border border-white/10 shadow-xl mb-4">
+                <img id="upload-preview-img" src="/images/tee-black-front.png" alt="Garment preview" class="w-full h-full object-cover" />
+              </div>
+              <p id="upload-preview-cat" class="text-[10px] uppercase tracking-[0.16em] text-[#97948e]">Tees · Offcut Nairobi</p>
+              <h3 id="upload-preview-name" style="color:#f2f0ec" class="font-editorial italic text-2xl mt-0.5 text-center">
+                Your New Garment
+              </h3>
+              <p id="upload-preview-price" style="color:#f2f0ec" class="text-xs font-semibold tracking-[0.1em] mt-1">
+                KSh 3,500
+              </p>
+            </div>
+          </div>
+        </div>
+
+          </div>
+        </div>
+
+        <!-- TAB 2: INVENTORY (Fast Search, Filters & Bulk Actions) -->
+        <div id="seller-panel-inventory" class="hidden space-y-3">
+          <div class="seller-card rounded-2xl border p-4 space-y-3">
+            <!-- Row 1: Instant Search + Category + Sort -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <input
+                id="inv-search-input"
+                type="search"
+                placeholder="Find garment fast by name, category, or price..."
+                class="flex-1 min-w-[200px] rounded-xl border px-3.5 py-2 text-xs"
+              />
+              <select id="inv-cat-filter" class="rounded-xl border px-3 py-2 text-xs">
+                <option value="All">All Categories</option>
+                  <option value="Tees">Tees</option>
+                  <option value="Hoodies">Hoodies</option>
+                  <option value="Jackets">Jackets</option>
+                  <option value="Jeans">Jeans</option>
+                  <option value="Trousers">Trousers</option>
+                  <option value="Shorts">Shorts</option>
+                  <option value="Shirts">Shirts</option>
+                  <option value="Dresses">Dresses</option>
+                  <option value="Shoes">Shoes</option>
+                  <option value="Bags">Bags</option>
+                  <option value="Caps &amp; Hats">Caps &amp; Hats</option>
+                  <option value="Accessories">Accessories</option>
+                  <option value="New Drops">New Drops</option>
+              </select>
+              <select id="inv-sort-select" class="rounded-xl border px-3 py-2 text-xs">
+                <option value="newest">Sort: Newest</option>
+                <option value="price-asc">Price: Low → High</option>
+                <option value="price-desc">Price: High → Low</option>
+                <option value="stock-asc">Stock: Low → High</option>
+              </select>
+            </div>
+
+            <!-- Row 2: Status Filter Chips + Count -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="inv-status-filters" class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-inv-status="all" class="inv-status-chip px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.1em] bg-[#2563eb] text-white">All</button>
+                <button type="button" data-inv-status="instock" class="inv-status-chip px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.1em] bg-slate-100 text-slate-700 border border-slate-300">In Stock</button>
+                <button type="button" data-inv-status="low" class="inv-status-chip px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.1em] bg-slate-100 text-slate-700 border border-slate-300">Low Stock (≤3)</button>
+                <button type="button" data-inv-status="out" class="inv-status-chip px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.1em] bg-slate-100 text-slate-700 border border-slate-300">Sold Out</button>
+              </div>
+              <span id="inv-match-count" class="text-xs font-medium text-slate-600">Showing 6 of 6</span>
+            </div>
+
+            <!-- Row 3: Bulk Select & Quick Actions -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-200">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#0f172a] cursor-pointer">
+                <input id="inv-select-all-cb" type="checkbox" class="rounded border-slate-400" />
+                <span id="inv-selected-count">0 selected</span>
+              </label>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="inv-bulk-cat-select" class="rounded-lg border px-2 py-1 text-xs">
+                  <option value="Tees">Tees</option>
+                  <option value="Hoodies">Hoodies</option>
+                  <option value="Jackets">Jackets</option>
+                  <option value="Jeans">Jeans</option>
+                  <option value="Trousers">Trousers</option>
+                  <option value="Shorts">Shorts</option>
+                  <option value="Shirts">Shirts</option>
+                  <option value="Dresses">Dresses</option>
+                  <option value="Shoes">Shoes</option>
+                  <option value="Bags">Bags</option>
+                  <option value="Caps &amp; Hats">Caps &amp; Hats</option>
+                  <option value="Accessories">Accessories</option>
+                  <option value="New Drops">New Drops</option>
+                </select>
+                <button id="inv-bulk-set-cat-btn" type="button" class="px-3 py-1 rounded-lg bg-[#2563eb] text-white text-[11px] font-bold hover:bg-blue-500">Move Cat</button>
+                <input id="inv-bulk-price-input" type="number" min="100" step="50" placeholder="New KSh" class="w-24 rounded-lg border px-2 py-1 text-xs" />
+                <button id="inv-bulk-set-price-btn" type="button" class="px-3 py-1 rounded-lg bg-[#2563eb] text-white text-[11px] font-bold hover:bg-blue-500">Set Price</button>
+                <button id="inv-bulk-add-stock-btn" type="button" class="px-3 py-1 rounded-lg bg-emerald-700 text-white text-[11px] font-bold hover:bg-emerald-800">+5 Stock</button>
+                <button id="inv-bulk-soldout-btn" type="button" class="px-3 py-1 rounded-lg bg-amber-500 text-[#0f172a] text-[11px] font-bold hover:bg-blue-500">Mark Sold Out</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="seller-inventory-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- TAB 3: ORDERS -->
+        <div id="seller-panel-orders" class="hidden space-y-3">
+          <div id="seller-orders-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+
+  <!-- ==================== GARMENT DETAIL MODAL ==================== -->
+  <div id="detail-modal" class="hidden fixed inset-0 z-40 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative w-full max-w-3xl bg-[#18181c] text-[#f2f0ec] border border-white/15 rounded-2xl overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2 max-h-[92vh] overflow-y-auto">
+      <button
+        id="detail-close-btn"
+        type="button"
+        class="absolute top-3.5 right-3.5 z-10 w-8 h-8 rounded-full bg-black/60 border border-white/20 flex items-center justify-center text-[#f2f0ec] hover:bg-[#f2f0ec] hover:text-[#131315]"
+        aria-label="Close detail"
+      >
+        ✕
+      </button>
+
+      <!-- Garment Image + Front/Back Switcher + Prev/Next -->
+      <div class="relative bg-[#f4f1ec] flex flex-col items-center justify-center p-6 min-h-[340px]">
+        <img id="detail-img" src="" alt="" class="max-h-[340px] w-auto object-contain drop-shadow-xl transition-opacity duration-200" />
+        <div id="detail-angle-toggle" class="hidden mt-3 inline-flex items-center gap-1 bg-white/90 border border-black/10 p-1 rounded-full shadow-sm">
+          <button id="detail-front-btn" type="button" class="px-3.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.14em] bg-[#141416] text-white">Front</button>
+          <button id="detail-back-btn" type="button" class="px-3.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.14em] text-[#524d47] hover:text-[#141416]">Back Print</button>
+        </div>
+        <button
+          id="detail-prev-btn"
+          type="button"
+          class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 border border-white/20 flex items-center justify-center text-[#f2f0ec] hover:bg-[#f2f0ec] hover:text-[#131315]"
+          aria-label="Previous item"
+        >
+          ‹
+        </button>
+        <button
+          id="detail-next-btn"
+          type="button"
+          class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/60 border border-white/20 flex items-center justify-center text-[#f2f0ec] hover:bg-[#f2f0ec] hover:text-[#131315]"
+          aria-label="Next item"
+        >
+          ›
+        </button>
+      </div>
+
+      <!-- Garment Details -->
+      <div class="p-6 flex flex-col justify-between gap-4">
+        <div>
+          <div class="flex items-center justify-between gap-2 pr-10 text-[10px] uppercase tracking-[0.16em] text-[#97948e]">
+            <span id="detail-index">01 / 06</span>
+            <span id="detail-seller">Offcut Nairobi</span>
+          </div>
+          <h2 id="detail-name" class="font-editorial italic text-3xl sm:text-4xl text-[#f2f0ec] mt-1 leading-tight"></h2>
+          <div class="flex items-center gap-3 mt-2">
+            <span id="detail-price" class="text-lg font-semibold text-[#f2f0ec]"></span>
+            <span id="detail-stock-badge" class="text-[10px] uppercase tracking-[0.12em] px-2.5 py-0.5 rounded-full bg-white/10 text-[#f2f0ec]"></span>
+          </div>
+          <p id="detail-desc" class="text-xs text-[#97948e] leading-relaxed mt-3"></p>
+
+          <!-- Size Selector -->
+          <div class="mt-5">
+            <p class="text-[11px] uppercase tracking-[0.14em] text-[#97948e] mb-2">Select Size</p>
+            <div id="detail-sizes" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-2">
+          <button
+            id="detail-add-cart-btn"
+            type="button"
+            class="w-full py-3 rounded-full bg-[#f2f0ec] text-[#131315] text-xs font-semibold uppercase tracking-[0.14em] hover:bg-white transition-colors"
+          >
+            Add to Cart
+          </button>
+          <button
+            id="detail-buy-mpesa-btn"
+            type="button"
+            class="w-full py-3 rounded-full bg-[#43b02a] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#389a22] transition-colors"
+          >
+            Buy Now with M-Pesa
+          </button>
+          <a
+            id="detail-whatsapp-link"
+            href="https://wa.me/254718324298?text=Hi%20Offcut%2C%20I%20have%20a%20question%20about%20a%20garment."
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full py-2.5 rounded-full border border-[#25D366]/60 text-[#25D366] hover:bg-[#25D366] hover:text-[#111315] text-xs font-semibold uppercase tracking-[0.14em] transition-colors flex items-center justify-center gap-2"
+          >
+            <span>Inquire on WhatsApp</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CART DRAWER ==================== -->
+  <div id="cart-drawer-backdrop" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-xs flex justify-end">
+    <div class="w-full max-w-md bg-[#18181c] text-[#f2f0ec] border-l border-white/15 h-full flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h2 class="text-xs font-semibold uppercase tracking-[0.16em] text-[#f2f0ec]">Your Bag</h2>
+          <p id="cart-drawer-sub" class="text-[11px] text-[#97948e] mt-0.5">0 items selected</p>
+        </div>
+        <button
+          id="close-cart-btn"
+          type="button"
+          class="w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-[#f2f0ec] hover:bg-white/10"
+          aria-label="Close cart"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div id="cart-items-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+
+      <div class="p-5 border-t border-white/10 bg-[#131315] space-y-3">
+        <!-- Delivery Option -->
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            id="delivery-pickup-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl border text-left text-[11px] transition-colors border-[#f2f0ec] bg-white/10 text-[#f2f0ec]"
+          >
+            <span class="block font-semibold">CBD Pickup</span>
+            <span class="text-[#97948e]">Free</span>
+          </button>
+          <button
+            id="delivery-rider-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl border text-left text-[11px] transition-colors border-white/15 bg-transparent text-[#97948e]"
+          >
+            <span class="block font-semibold">Nairobi Rider</span>
+            <span>KSh 300</span>
+          </button>
+        </div>
+
+        <div class="space-y-1 text-xs">
+          <div class="flex justify-between text-[#97948e]">
+            <span>Subtotal</span>
+            <span id="cart-subtotal">KSh 0</span>
+          </div>
+          <div class="flex justify-between text-[#97948e]">
+            <span>Delivery</span>
+            <span id="cart-delivery">Free</span>
+          </div>
+          <div class="flex justify-between text-sm font-semibold text-[#f2f0ec] pt-1.5 border-t border-white/10">
+            <span>Total</span>
+            <span id="cart-total">KSh 0</span>
+          </div>
+        </div>
+
+        <button
+          id="checkout-mpesa-btn"
+          type="button"
+          class="w-full py-3 rounded-full bg-[#43b02a] hover:bg-[#389a22] disabled:opacity-40 text-white text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+        >
+          Checkout with M-Pesa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== M-PESA STK PUSH MODAL ==================== -->
+  <div id="mpesa-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#18181c] text-[#f2f0ec] border border-white/15 rounded-2xl overflow-hidden shadow-2xl">
+      <!-- Green M-Pesa Header -->
+      <div class="bg-[#43b02a] px-5 py-4 flex items-center justify-between text-white">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-[0.18em] opacity-90">Lipa Na M-Pesa</p>
+          <h3 class="text-lg font-bold tracking-tight">Express STK Push</h3>
+        </div>
+        <button
+          id="mpesa-close-btn"
+          type="button"
+          class="w-8 h-8 rounded-full bg-black/20 hover:bg-black/35 flex items-center justify-center text-white"
+          aria-label="Close M-Pesa checkout"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- STEP 1: Enter Phone Number -->
+      <form id="mpesa-phone-step" class="p-5 sm:p-6 space-y-4">
+        <div class="bg-[#131315] border border-white/10 rounded-xl p-3.5 flex items-center justify-between">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.14em] text-[#97948e]">Payable Amount</p>
+            <p id="mpesa-amount-display" class="text-xl font-bold text-[#f2f0ec]">KSh 0</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[10px] uppercase tracking-[0.14em] text-[#97948e]">Buy Goods Till</p>
+            <p class="text-xs font-mono font-semibold text-[#43b02a]">842910</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="mpesa-phone-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
+            Safaricom M-Pesa Number *
+          </label>
+          <input
+            id="mpesa-phone-input"
+            type="tel"
+            required
+            placeholder="0712 345 678"
+            class="w-full bg-[#131315] border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-[#f2f0ec] focus:outline-none focus:border-[#43b02a]"
+          />
+          <p id="mpesa-phone-error" class="hidden text-xs text-red-400 mt-1">Enter a valid Kenyan Safaricom number (e.g. 0712345678 or 0110123456).</p>
+        </div>
+
+        <div>
+          <label for="mpesa-location-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
+            Delivery Location / Pickup Note
+          </label>
+          <input
+            id="mpesa-location-input"
+            type="text"
+            placeholder="e.g. Kilimani, Yaya Centre or CBD Pickup"
+            class="w-full bg-[#131315] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-[#f2f0ec] focus:outline-none focus:border-white/40"
+          />
+        </div>
+
+        <button
+          type="submit"
+          class="w-full py-3 rounded-full bg-[#43b02a] hover:bg-[#389a22] text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors"
+        >
+          Send M-Pesa Prompt
+        </button>
+        <p class="text-[11px] text-center text-[#97948e]">
+          Interactive STK Push preview — ready for Safaricom Daraja API in production.
+        </p>
+      </form>
+
+      <!-- STEP 2: Simulated Handset STK Prompt -->
+      <div id="mpesa-stk-step" class="hidden p-5 sm:p-6 space-y-4">
+        <div class="bg-[#111214] border-2 border-[#43b02a]/60 rounded-2xl p-5 shadow-inner space-y-3">
+          <div class="flex items-center justify-between text-[10px] uppercase tracking-[0.14em] text-[#43b02a]">
+            <span>SIM Toolkit · M-Pesa</span>
+            <span id="stk-phone-badge" class="font-mono">2547XXXXXXXX</span>
+          </div>
+          <p id="stk-prompt-text" class="text-sm text-[#f2f0ec] leading-relaxed">
+            Do you want to pay <strong class="text-white">KSh 0</strong> to <strong class="text-white">OFFCUT STORE (842910)</strong>? Enter M-Pesa PIN:
+          </p>
+          <input
+            id="stk-pin-input"
+            type="password"
+            inputmode="numeric"
+            maxlength="4"
+            placeholder="••••"
+            class="w-full text-center tracking-[0.5em] text-lg font-mono bg-black/60 border border-white/25 rounded-xl py-2.5 text-white focus:outline-none focus:border-[#43b02a]"
+          />
+          <p id="stk-pin-error" class="hidden text-xs text-red-400 text-center">Enter any 4-digit PIN to simulate confirmation.</p>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button
+              id="stk-cancel-btn"
+              type="button"
+              class="py-2.5 rounded-xl border border-white/20 text-xs font-semibold text-[#97948e] hover:text-white"
+            >
+              Cancel
+            </button>
+            <button
+              id="stk-confirm-btn"
+              type="button"
+              class="py-2.5 rounded-xl bg-[#43b02a] hover:bg-[#389a22] text-xs font-bold text-white"
+            >
+              Send / Pay
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3: Payment Confirmed Receipt -->
+      <div id="mpesa-success-step" class="hidden p-6 text-center space-y-4">
+        <div class="w-12 h-12 rounded-full bg-[#43b02a]/20 border border-[#43b02a] text-[#43b02a] mx-auto flex items-center justify-center text-xl font-bold">
+          ✓
+        </div>
+        <div>
+          <h4 class="text-lg font-semibold text-[#f2f0ec]">M-Pesa Payment Confirmed</h4>
+          <p id="mpesa-receipt-msg" class="text-xs text-[#97948e] mt-1 leading-relaxed"></p>
+        </div>
+        <div class="bg-[#131315] border border-white/10 rounded-xl p-3.5 text-left text-xs space-y-1.5">
+          <div class="flex justify-between">
+            <span class="text-[#97948e]">Receipt Code</span>
+            <span id="receipt-code" class="font-mono font-bold text-[#43b02a]"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#97948e]">Phone</span>
+            <span id="receipt-phone" class="font-mono text-[#f2f0ec]"></span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-[#97948e]">Total Paid</span>
+            <span id="receipt-amount" class="font-semibold text-[#f2f0ec]"></span>
+          </div>
+        </div>
+        <button
+          id="mpesa-done-btn"
+          type="button"
+          class="w-full py-2.5 rounded-full bg-[#f2f0ec] text-[#131315] text-xs font-semibold uppercase tracking-[0.14em]"
+        >
+          Back to Storefront
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp Contact Button (Buyer Support) -->
+  <a
+    id="floating-whatsapp-btn"
+    href="https://wa.me/254718324298?text=Hi%20Offcut%2C%20I%20have%20an%20inquiry%20about%20your%20clothes."
+    target="_blank"
+    rel="noopener noreferrer"
+    class="fixed bottom-3 right-4 sm:right-6 z-30 flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-[#0c1a10] font-bold text-[11px] shadow-xl transition-transform hover:scale-105"
+    aria-label="Contact seller on WhatsApp"
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.85 11.85 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.84 9.84 0 0 1-1.51-5.26c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.9 6.99c0 5.46-4.44 9.9-9.88 9.9zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/>
+    </svg>
+    <span>WhatsApp Seller</span>
+  </a>
+
+  <!-- ==================== ACCOUNT / SIGN IN MODAL ==================== -->
+  <div id="account-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#14161d] border border-white/15 rounded-2xl overflow-hidden shadow-2xl text-[#f2f0ec] max-h-[92vh] overflow-y-auto">
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <p class="text-[10px] uppercase tracking-[0.16em] text-slate-400">Offcut Account</p>
+          <h3 id="account-modal-title" class="font-editorial italic text-2xl text-white">Welcome Back</h3>
+        </div>
+        <button
+          id="account-close-btn"
+          type="button"
+          class="w-8 h-8 rounded-full border border-white/15 flex items-center justify-center text-white hover:bg-white/10"
+          aria-label="Close account modal"
+        >
+          ✕
+        </button>
+      </div>
+
+      <!-- Logged Out: Sign In / Create Account Switcher -->
+      <div id="account-auth-wrap" class="p-5 sm:p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-1 bg-white/5 border border-white/10 p-1 rounded-full">
+          <button
+            id="auth-tab-signin"
+            type="button"
+            class="py-1.5 rounded-full text-[11px] font-bold uppercase tracking-[0.12em] bg-white text-[#141416] transition-colors"
+          >
+            Sign In
+          </button>
+          <button
+            id="auth-tab-signup"
+            type="button"
+            class="py-1.5 rounded-full text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400 hover:text-white transition-colors"
+          >
+            Create Account
+          </button>
+        </div>
+
+        <!-- SIGN IN FORM -->
+        <form id="account-login-form" class="space-y-4">
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Sign in with your email to save your bag, track orders, and check out faster with M-Pesa.
+          </p>
+          <div>
+            <label for="account-email-input" class="block text-[11px] uppercase tracking-[0.12em] text-slate-400 mb-1.5">
+              Email Address
+            </label>
+            <input
+              id="account-email-input"
+              type="email"
+              required
+              placeholder="you@example.com"
+              autocomplete="email"
+              class="w-full bg-[#0d0f14] border border-white/15 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-white/50"
+            />
+          </div>
+          <div>
+            <label for="account-password-input" class="block text-[11px] uppercase tracking-[0.12em] text-slate-400 mb-1.5">
+              Password
+            </label>
+            <div class="relative">
+              <input
+                id="account-password-input"
+                type="password"
+                required
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                class="w-full bg-[#0d0f14] border border-white/15 rounded-xl pl-3.5 pr-12 py-2.5 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-white/50"
+              />
+              <button
+                id="toggle-login-pw-btn"
+                type="button"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-slate-400 hover:text-white"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+          <p id="account-login-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-400/25 rounded-lg px-3 py-2"></p>
+          <button
+            type="submit"
+            class="w-full py-2.5 rounded-full bg-white text-[#141416] text-xs font-bold uppercase tracking-[0.14em] hover:bg-slate-100 transition-colors"
+          >
+            Sign In
+          </button>
+        </form>
+
+        <!-- CREATE ACCOUNT FORM -->
+        <form id="account-signup-form" class="hidden space-y-3.5">
+          <p class="text-xs text-slate-400 leading-relaxed">
+            Create a free Offcut account to save your Safaricom number and view your M-Pesa order receipts anytime.
+          </p>
+          <div>
+            <label for="signup-name-input" class="block text-[11px] uppercase tracking-[0.12em] text-slate-400 mb-1">
+              Full Name
+            </label>
+            <input
+              id="signup-name-input"
+              type="text"
+              required
+              placeholder="e.g. Brian Otieno"
+              autocomplete="name"
+              class="w-full bg-[#0d0f14] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-white/50"
+            />
+          </div>
+          <div>
+            <label for="signup-email-input" class="block text-[11px] uppercase tracking-[0.12em] text-slate-400 mb-1">
+              Email Address
+            </label>
+            <input
+              id="signup-email-input"
+              type="email"
+              required
+              placeholder="you@example.com"
+              autocomplete="email"
+              class="w-full bg-[#0d0f14] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-white/50"
+            />
+          </div>
+          <div>
+            <label for="signup-phone-input" class="block text-[11px] uppercase tracking-[0.12em] text-slate-400 mb-1">
+              M-Pesa Phone (Optional)
+            </label>
+            <input
+              id="signup-phone-input"
+              type="tel"
+              placeholder="0712 345 678"
+              autocomplete="tel"
+              class="w-full bg-[#0d0f14] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-white/50"
+            />
+          </div>
+          <div>
+            <label for="signup-password-input" class="block text-[11px] uppercase tracking-[0.12em] text-slate-400 mb-1">
+              Create Password (min 4 chars)
+            </label>
+            <input
+              id="signup-password-input"
+              type="password"
+              required
+              minlength="4"
+              placeholder="Choose a password"
+              autocomplete="new-password"
+              class="w-full bg-[#0d0f14] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-white/50"
+            />
+          </div>
+          <p id="account-signup-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-400/25 rounded-lg px-3 py-2"></p>
+          <button
+            type="submit"
+            class="w-full py-2.5 rounded-full bg-white text-[#141416] text-xs font-bold uppercase tracking-[0.14em] hover:bg-slate-100 transition-colors"
+          >
+            Create Account
+          </button>
+        </form>
+      </div>
+
+      <!-- Logged In: Profile Panel -->
+      <div id="account-profile-panel" class="hidden p-5 sm:p-6 space-y-4">
+        <div class="bg-[#0d0f14] border border-white/10 rounded-xl p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p id="profile-name-display" class="text-sm font-bold text-white truncate"></p>
+            <p id="profile-email-display" class="text-xs text-slate-400 truncate mt-0.5"></p>
+            <p id="profile-role-badge" class="text-[10px] uppercase tracking-[0.14em] text-slate-400 mt-1"></p>
+          </div>
+          <span id="profile-status-pill" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-[0.12em] shrink-0"></span>
+        </div>
+
+        <!-- Seller Controls (Only visible for Store Owner) -->
+        <button
+          id="profile-open-seller-btn"
+          type="button"
+          class="hidden w-full py-2.5 rounded-full bg-[#2563eb] hover:bg-blue-500 text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors"
+        >
+          Open Seller Mode
+        </button>
+
+        <div id="seller-pw-change-wrap" class="hidden bg-[#0d0f14] border border-white/10 rounded-xl p-3.5 space-y-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Update Seller Password</p>
+          <div class="flex items-center gap-2">
+            <input
+              id="seller-new-pw-input"
+              type="password"
+              minlength="4"
+              placeholder="New password (min 4 chars)"
+              class="flex-1 bg-[#14161d] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-400"
+            />
+            <button
+              id="seller-save-pw-btn"
+              type="button"
+              class="px-3.5 py-1.5 rounded-lg bg-[#2563eb] hover:bg-blue-500 text-white text-[11px] font-bold"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+
+        <!-- Buyer Order History (Only visible for Buyers) -->
+        <div id="buyer-orders-wrap" class="hidden space-y-2">
+          <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">Your Recent Orders</p>
+          <div id="buyer-orders-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
+        </div>
+
+        <a
+          href="https://wa.me/254718324298?text=Hi%20Offcut%2C%20I%20need%20help%20with%20my%20order."
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full py-2.5 rounded-full border border-[#25D366]/60 text-[#25D366] hover:bg-[#25D366] hover:text-[#111315] text-xs font-semibold uppercase tracking-[0.14em] transition-colors flex items-center justify-center"
+        >
+          Contact Seller on WhatsApp (0718 324 298)
+        </a>
+
+        <button
+          id="account-logout-btn"
+          type="button"
+          class="w-full py-2.5 rounded-full border border-white/20 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400 hover:text-white"
+        >
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-14 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,446 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+      --bg: #f6f3ee;
+      --bg-radial: #ffffff;
+      --surface: #ffffff;
+      --surface-2: #efebe4;
+      --border: rgba(20, 20, 22, 0.10);
+      --border-strong: rgba(20, 20, 22, 0.22);
+      --ink: #141416;
+      --mute: #6b6660;
+      --crimson: #b91c1c;
+      --mpesa: #38a124;
+      --mpesa-dark: #2c7a1a;
+      --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-logo {
+      font-family: "UnifrakturMaguntia", serif;
+    }
+
+    .font-editorial {
+      font-family: "Instrument Serif", serif;
+    }
+
+    .bg-spotlight {
+      background-color: #f6f3ee;
+      background-image:
+        radial-gradient(ellipse 75% 50% at 15% 10%, rgba(251, 191, 36, 0.12) 0%, transparent 62%),
+        radial-gradient(ellipse 70% 50% at 85% 85%, rgba(244, 114, 182, 0.10) 0%, transparent 62%),
+        linear-gradient(180deg, #faf8f5 0%, #f4f0e9 100%);
+      background-attachment: fixed;
+      transition: background 0.35s ease;
+    }
+
+    /* Garment-Synced Dynamic Mood Lighting + Magnetic Cursor Ring (60fps GPU) */
+    :root {
+      --mood-a: rgba(139, 92, 246, 0.26);
+      --mood-b: rgba(245, 158, 11, 0.20);
+      --mood-ring: #f59e0b;
+    }
+
+    #cursor-glow-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #mood-ambient-wash {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 70% 52% at 20% 15%, var(--mood-a) 0%, transparent 65%),
+        radial-gradient(ellipse 68% 50% at 82% 80%, var(--mood-b) 0%, transparent 65%);
+      transition: opacity 0.6s ease;
+    }
+
+    #cursor-glow-orb {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 620px;
+      height: 620px;
+      margin-left: -310px;
+      margin-top: -310px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at center,
+        var(--mood-a) 0%,
+        var(--mood-b) 38%,
+        transparent 72%
+      );
+      will-change: transform;
+      transform: translate3d(50vw, 40vh, 0);
+    }
+
+    #cursor-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 60;
+      width: 28px;
+      height: 28px;
+      margin-left: -14px;
+      margin-top: -14px;
+      border-radius: 50%;
+      border: 1.5px solid var(--mood-ring);
+      background: rgba(255, 255, 255, 0.03);
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: width 0.22s var(--ease), height 0.22s var(--ease), margin 0.22s var(--ease), border-color 0.35s ease, background-color 0.22s ease, opacity 0.25s ease;
+    }
+
+    #cursor-ring.is-visible {
+      opacity: 0.9;
+    }
+
+    #cursor-ring.is-hovering {
+      width: 46px;
+      height: 46px;
+      margin-left: -23px;
+      margin-top: -23px;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 0 18px var(--mood-a);
+    }
+
+    #cursor-dot {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 61;
+      width: 5px;
+      height: 5px;
+      margin-left: -2.5px;
+      margin-top: -2.5px;
+      border-radius: 50%;
+      background: var(--mood-ring);
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: background-color 0.35s ease, opacity 0.25s ease;
+    }
+
+    #cursor-dot.is-visible {
+      opacity: 1;
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      #cursor-ring,
+      #cursor-dot {
+        display: none !important;
+      }
+    }
+
+    body.seller-mode #cursor-glow-layer,
+    body.seller-mode #cursor-ring,
+    body.seller-mode #cursor-dot {
+      display: none !important;
+    }
+
+    /* Clean Dark Slate + Cobalt Blue Seller Mode Theme */
+    body.seller-mode {
+      background: #0f1117;
+      color: #f8fafc;
+    }
+
+    body.seller-mode header {
+      background-color: rgba(15, 17, 23, 0.96);
+      border-bottom: 1px solid rgba(59, 130, 246, 0.35);
+    }
+    body.seller-mode header #brand-logo-btn,
+    body.seller-mode header #open-cart-btn {
+      color: #f8fafc;
+      border-color: rgba(248, 250, 252, 0.35);
+    }
+
+    body.seller-mode .marquee-band {
+      background: #1d4ed8;
+    }
+
+    body.seller-mode .marquee-track span {
+      color: #eff6ff;
+    }
+
+    body.seller-mode #seller-section {
+      color: #f8fafc;
+    }
+
+    body.seller-mode #seller-section .seller-card,
+    body.seller-mode #seller-inventory-list > div,
+    body.seller-mode #seller-orders-list > div {
+      background-color: #171a22;
+      border-color: rgba(148, 163, 184, 0.16);
+      color: #f8fafc;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+    }
+
+    body.seller-mode #seller-section h1,
+    body.seller-mode #seller-section h2,
+    body.seller-mode #seller-section h3,
+    body.seller-mode #seller-section h4 {
+      color: #f8fafc;
+    }
+
+    body.seller-mode #seller-section .text-slate-600,
+    body.seller-mode #seller-section .text-slate-500,
+    body.seller-mode #seller-section .text-slate-400,
+    body.seller-mode #seller-section .text-slate-700,
+    body.seller-mode #seller-section .text-slate-800 {
+      color: #94a3b8;
+    }
+
+    body.seller-mode #seller-section .bg-white,
+    body.seller-mode #seller-section .bg-slate-50,
+    body.seller-mode #seller-section .bg-slate-100 {
+      background-color: #11141c;
+      border-color: rgba(148, 163, 184, 0.16);
+      color: #f8fafc;
+    }
+
+    body.seller-mode #seller-section .border-slate-200,
+    body.seller-mode #seller-section .border-slate-300,
+    body.seller-mode #seller-section .border-slate-400 {
+      border-color: rgba(148, 163, 184, 0.2);
+    }
+
+    body.seller-mode #seller-section input,
+    body.seller-mode #seller-section select,
+    body.seller-mode #seller-section textarea {
+      background-color: #0f1117;
+      border-color: rgba(148, 163, 184, 0.25);
+      color: #f8fafc;
+    }
+
+    body.seller-mode #seller-section input:focus,
+    body.seller-mode #seller-section select:focus,
+    body.seller-mode #seller-section textarea:focus {
+      border-color: #3b82f6;
+      background-color: #11141c;
+    }
+
+    body.seller-mode #seller-section label[for="garment-file-input"],
+    body.seller-mode #seller-section label[for="bulk-files-input"] {
+      background-color: #0f1117;
+      border-color: rgba(59, 130, 246, 0.4);
+    }
+
+    body.seller-mode #seller-section #use-sample-photo-btn,
+    body.seller-mode #seller-section #bulk-demo-batch-btn,
+    body.seller-mode #seller-section #bulk-clear-btn {
+      border-color: rgba(148, 163, 184, 0.3);
+      color: #e2e8f0;
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+
+    body.seller-mode #seller-section #upload-sizes-group span {
+      border-color: rgba(148, 163, 184, 0.25);
+      color: #94a3b8;
+      background-color: #0f1117;
+    }
+
+    body.seller-mode #seller-section #upload-sizes-group input:checked + span {
+      background-color: #2563eb;
+      color: #ffffff;
+      border-color: #2563eb;
+    }
+
+    body.seller-mode #seller-section #stat-orders {
+      color: #60a5fa;
+    }
+
+    body.seller-mode #seller-section #stat-revenue {
+      color: #43b02a;
+    }
+
+    /* Marquee Band (GPU translate3d only) */
+    .marquee-band {
+      background: var(--crimson);
+      height: 40px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      white-space: nowrap;
+      will-change: transform;
+      animation: offcut-marquee 26s linear infinite;
+    }
+
+    .marquee-track span {
+      padding-right: 24px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    @keyframes offcut-marquee {
+      from {
+        transform: translate3d(0, 0, 0);
+      }
+      to {
+        transform: translate3d(-50%, 0, 0);
+      }
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #131315;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #333339;
+      border-radius: 999px;
+    }
+
+    /* Pill buttons */
+    .pill-btn {
+      border: 1px solid rgba(20, 20, 22, 0.24);
+      border-radius: 999px;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .pill-btn:hover {
+      background-color: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+
+    /* Toast animation */
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+    .toast-anim {
+      animation: toastIn 0.22s var(--ease) forwards;
+    }
+
+    /* Bright Airy VisionOS Frosted Gallery Glass (100% Focus on Clothes) */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.80);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 14px 36px rgba(20, 16, 12, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .arc-stage {
+      position: relative;
+      height: 100%;
+      min-height: 250px;
+      perspective: 1200px;
+      overflow: hidden;
+      contain: layout style;
+    }
+
+    .arc-card {
+      --tile-size: clamp(220px, 44vh, 330px);
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--tile-size);
+      height: var(--tile-size);
+      margin-left: calc(var(--tile-size) / -2);
+      margin-top: calc(var(--tile-size) / -2);
+      padding: 10px;
+      border-radius: 26px;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.38);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 20px 44px rgba(20, 16, 12, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+      overflow: hidden;
+      will-change: transform, opacity;
+      transition: transform 0.52s var(--ease), opacity 0.45s var(--ease), background-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    @media (max-width: 640px) {
+      .arc-card {
+        --tile-size: clamp(190px, 38vh, 240px);
+        padding: 8px;
+        border-radius: 22px;
+      }
+    }
+
+    .arc-card.is-center {
+      background: rgba(255, 255, 255, 0.56);
+      border-color: rgba(255, 255, 255, 0.95);
+      box-shadow: 0 28px 60px rgba(20, 16, 12, 0.20), inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+
+    .arc-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      transform: scale(1.06);
+      filter: drop-shadow(0 14px 18px rgba(28, 22, 16, 0.20));
+      transition: transform 0.45s var(--ease), filter 0.4s ease;
+    }
+
+    .arc-card.is-center img {
+      transform: scale(1.12);
+      filter: drop-shadow(0 20px 26px rgba(20, 16, 12, 0.26));
+    }
+
+    @keyframes cartPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.38); }
+      100% { transform: scale(1); }
+    }
+    .cart-pop {
+      animation: cartPop 0.35s var(--ease);
+    }
+
+    .product-card {
+      will-change: transform;
+      transition: transform 0.28s var(--ease), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+    .product-card:hover {
+      transform: translate3d(0, -5px, 0);
+      border-color: rgba(20, 20, 22, 0.28);
+      box-shadow: 0 20px 36px rgba(20, 16, 12, 0.12);
+    }

@@ -481,11 +481,10 @@ try { inject(); } catch (_e) {}
           document.getElementById("mpesa-phone-input").value = state.user.phone;
         }
         document.getElementById("mpesa-phone-step").classList.remove("hidden");
-        document.getElementById("mpesa-stk-step").classList.add("hidden");
         document.getElementById("mpesa-success-step").classList.add("hidden");
         document.getElementById("mpesa-phone-error").classList.add("hidden");
-        document.getElementById("stk-pin-error").classList.add("hidden");
-        document.getElementById("stk-pin-input").value = "";
+        document.getElementById("mpesa-code-error").classList.add("hidden");
+        document.getElementById("mpesa-code-input").value = "";
         document.getElementById("cart-drawer-backdrop").classList.add("hidden");
         document.getElementById("mpesa-modal").classList.remove("hidden");
       }
@@ -1299,83 +1298,117 @@ try { inject(); } catch (_e) {}
         });
         document.getElementById("checkout-mpesa-btn").addEventListener("click", openMpesaModal);
 
-        // M-Pesa Modal
+        // M-Pesa Send Money Modal (0718 324 298 + Cloud Order Save + WhatsApp Notification)
         document.getElementById("mpesa-close-btn").addEventListener("click", function () {
           document.getElementById("mpesa-modal").classList.add("hidden");
         });
-        document.getElementById("mpesa-phone-step").addEventListener("submit", function (e) {
+
+        document.getElementById("mpesa-copy-num-btn").addEventListener("click", function (e) {
+          const num = "0718324298";
+          const btn = e.currentTarget;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(num).catch(function () {});
+          } else {
+            const ta = document.createElement("textarea");
+            ta.value = num;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); } catch (_e) {}
+            ta.remove();
+          }
+          btn.textContent = "Copied!";
+          showToast("Copied M-Pesa number: 0718 324 298", "mpesa");
+          window.setTimeout(function () { btn.textContent = "Copy Number"; }, 2000);
+        });
+
+        document.getElementById("mpesa-phone-step").addEventListener("submit", async function (e) {
           e.preventDefault();
+          const rawCode = document.getElementById("mpesa-code-input").value.trim().toUpperCase();
           const phone = normalizeKenyanPhone(document.getElementById("mpesa-phone-input").value);
-          if (!phone) {
-            document.getElementById("mpesa-phone-error").classList.remove("hidden");
+          const codeErr = document.getElementById("mpesa-code-error");
+          const phoneErr = document.getElementById("mpesa-phone-error");
+
+          if (rawCode.length < 6) {
+            codeErr.classList.remove("hidden");
             return;
           }
-          document.getElementById("mpesa-phone-error").classList.add("hidden");
+          codeErr.classList.add("hidden");
+
+          if (!phone) {
+            phoneErr.classList.remove("hidden");
+            return;
+          }
+          phoneErr.classList.add("hidden");
+
           const totals = getCartTotals();
           const location = document.getElementById("mpesa-location-input").value.trim() || "Nairobi CBD";
-          state.pendingMpesa = { phone: phone, location: location, total: totals.total };
+          const deliveryLabel = state.deliveryMethod === "rider" ? "Nairobi Rider (KSh 300)" : "CBD Pickup (Free)";
+          const orderItems = state.cart.map(function (i) {
+            return { productId: i.productId, name: i.name, size: i.size, qty: i.qty, price: i.price };
+          });
 
-          document.getElementById("stk-phone-badge").textContent = phone;
-          document.getElementById("stk-prompt-text").innerHTML =
-            'Do you want to pay <strong class="text-white">' +
-            formatKES(totals.total) +
-            '</strong> to <strong class="text-white">OFFCUT STORE (Till 842910)</strong>? Enter M-Pesa PIN:';
-          document.getElementById("mpesa-phone-step").classList.add("hidden");
-          document.getElementById("mpesa-stk-step").classList.remove("hidden");
-          document.getElementById("stk-pin-input").focus();
-        });
+          const newOrder = {
+            id: "ORD-" + (100 + state.orders.length + 1),
+            receipt: rawCode,
+            buyerEmail: (state.user && state.user.email) || "",
+            phone: phone,
+            location: location,
+            delivery: deliveryLabel,
+            items: orderItems,
+            total: totals.total,
+            status: "Paid",
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          };
 
-        document.getElementById("stk-cancel-btn").addEventListener("click", function () {
-          document.getElementById("mpesa-stk-step").classList.add("hidden");
-          document.getElementById("mpesa-phone-step").classList.remove("hidden");
-          showToast("M-Pesa prompt cancelled by user.");
-        });
-
-        document.getElementById("stk-confirm-btn").addEventListener("click", function () {
-          const pin = document.getElementById("stk-pin-input").value.trim();
-          if (pin.length < 4) {
-            document.getElementById("stk-pin-error").classList.remove("hidden");
-            return;
+          // Save order directly to Supabase so seller sees it live in Seller Mode -> Orders!
+          if (isCloudConfigured && supabase) {
+            try {
+              await supabase.from("orders").insert({
+                receipt: newOrder.receipt,
+                buyer_email: newOrder.buyerEmail,
+                phone: newOrder.phone,
+                location: newOrder.location,
+                delivery: newOrder.delivery,
+                items: newOrder.items,
+                total: newOrder.total,
+                status: "Paid"
+              });
+            } catch (err) {
+              console.warn("Cloud order insert skipped:", err);
+            }
           }
-          document.getElementById("stk-pin-error").classList.add("hidden");
-          const receipt = generateReceiptCode();
-          const pending = state.pendingMpesa;
 
-          // Deduct stock
+          // Update local state
+          state.orders.unshift(newOrder);
           state.cart.forEach(function (cartItem) {
             const prod = state.products.find(function (p) { return p.id === cartItem.productId; });
             if (prod) prod.stock = Math.max(0, prod.stock - cartItem.qty);
           });
-
-          // Log paid order for Seller Portal
-          state.orders.unshift({
-            id: "ORD-" + (100 + state.orders.length + 1),
-            receipt: receipt,
-            buyerEmail: (state.user && state.user.email) || "",
-            phone: pending.phone,
-            location: pending.location,
-            delivery: state.deliveryMethod === "rider" ? "Nairobi Rider (KSh 300)" : "CBD Pickup (Free)",
-            items: state.cart.map(function (i) {
-              return { name: i.name, size: i.size, qty: i.qty, price: i.price };
-            }),
-            total: pending.total,
-            status: "Paid",
-            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-          });
-
           state.cart = [];
           persistState();
           renderCart();
           renderBuyerView();
 
-          document.getElementById("receipt-code").textContent = receipt;
-          document.getElementById("receipt-phone").textContent = pending.phone;
-          document.getElementById("receipt-amount").textContent = formatKES(pending.total);
+          // Build pre-filled WhatsApp notification message to Seller (0718 324 298)
+          const itemsSummary = orderItems.map(function (i) { return i.qty + "x " + i.name + " (" + i.size + ")"; }).join(", ");
+          const waText = encodeURIComponent(
+            "Hi Offcut! I just paid via M-Pesa Send Money.\n" +
+            "M-Pesa Code: " + rawCode + "\n" +
+            "Total: " + formatKES(totals.total) + "\n" +
+            "Items: " + itemsSummary + "\n" +
+            "Delivery: " + deliveryLabel + " — " + location + "\n" +
+            "Phone: " + phone
+          );
+          document.getElementById("mpesa-whatsapp-confirm-link").href = "https://wa.me/" + WHATSAPP_PHONE + "?text=" + waText;
+
+          document.getElementById("receipt-code").textContent = rawCode;
+          document.getElementById("receipt-phone").textContent = phone;
+          document.getElementById("receipt-amount").textContent = formatKES(totals.total);
           document.getElementById("mpesa-receipt-msg").textContent =
-            receipt + " Confirmed. " + formatKES(pending.total) + " paid to OFFCUT STORE. Your order is now visible in the Seller Portal.";
-          document.getElementById("mpesa-stk-step").classList.add("hidden");
+            "Your order (" + rawCode + ") has been recorded. Tap the green button below to send your order straight to the seller on WhatsApp (0718 324 298).";
+          document.getElementById("mpesa-phone-step").classList.add("hidden");
           document.getElementById("mpesa-success-step").classList.remove("hidden");
-          showToast("M-Pesa payment confirmed (" + receipt + ")", "mpesa");
+          showToast("Order recorded (" + rawCode + ")!", "mpesa");
         });
 
         document.getElementById("mpesa-done-btn").addEventListener("click", function () {
@@ -2153,6 +2186,29 @@ try { inject(); } catch (_e) {}
             };
             state.sellerUnlocked = isSeller;
             updateAccountUI();
+          }
+
+          const { data: cloudOrders } = await supabase
+            .from("orders")
+            .select("*")
+            .order("created_at", { ascending: false })
+            .limit(50);
+          if (Array.isArray(cloudOrders) && cloudOrders.length > 0) {
+            state.orders = cloudOrders.map(function (o) {
+              return {
+                id: o.id,
+                receipt: o.receipt || "PENDING",
+                buyerEmail: o.buyer_email || "",
+                phone: o.phone || "",
+                location: o.location || "Nairobi CBD",
+                delivery: o.delivery || "CBD Pickup (Free)",
+                items: Array.isArray(o.items) ? o.items : [],
+                total: o.total || 0,
+                status: o.status || "Paid",
+                time: o.created_at ? new Date(o.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }) : ""
+              };
+            });
+            if (state.mode === "seller") renderSellerDashboard();
           }
         } catch (err) {
           console.warn("Cloud sync skipped:", err);

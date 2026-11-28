@@ -111,3 +111,11 @@ values
   ('Boxy Blank Tee — Sand', 2600, 'Tees', 'Sand', 'Offcut Nairobi', array['S','M','L','XL'], 11, 'Crisp heavyweight cotton tee in warm sand cut in a relaxed boxy silhouette.', '/images/tee-sand-front.png', null),
   ('Crimson Paneled Track Jacket', 6800, 'Jackets', 'Crimson', 'Offcut Nairobi', array['S','M','L'], 4, 'Water-repellent crinkle nylon track jacket with deep crimson panels and zip pockets.', '/images/track-crimson-front.png', null),
   ('Washed Olive Utility Jacket', 7200, 'Jackets', 'Olive', 'Offcut Nairobi', array['M','L','XL'], 6, 'Heavy cotton duck canvas chore jacket in washed olive with four utility pockets.', '/images/utility-olive-front.png', null);
+
+-- Allow buyers (guest or logged-in) to submit orders at checkout
+grant insert on public.orders to anon, authenticated;
+drop policy if exists "Anyone can place an order" on public.orders;
+create policy "Anyone can place an order"
+  on public.orders for insert
+  to anon, authenticated
+  with check (true);

@@ -546,14 +546,35 @@ try { inject(); } catch (_e) {}
         } catch (_e) {}
       }
 
+      function updateModalDeliveryUI() {
+        const isRider = state.deliveryMethod === "rider";
+        const pBtn = document.getElementById("modal-delivery-pickup-btn");
+        const rBtn = document.getElementById("modal-delivery-rider-btn");
+        if (pBtn) {
+          pBtn.className = !isRider
+            ? "px-3 py-2 rounded-xl border text-left text-[11px] transition-colors border-[#43b02a] bg-[#43b02a]/15 text-[#f2f0ec]"
+            : "px-3 py-2 rounded-xl border text-left text-[11px] transition-colors border-white/15 bg-[#131315] text-[#97948e] hover:text-white";
+        }
+        if (rBtn) {
+          rBtn.className = isRider
+            ? "px-3 py-2 rounded-xl border text-left text-[11px] transition-colors border-[#43b02a] bg-[#43b02a]/15 text-[#f2f0ec]"
+            : "px-3 py-2 rounded-xl border text-left text-[11px] transition-colors border-white/15 bg-[#131315] text-[#97948e] hover:text-white";
+        }
+        const totals = getCartTotals();
+        const formatted = formatKES(totals.total);
+        const manAmt = document.getElementById("mpesa-amount-display");
+        const psAmt = document.getElementById("paystack-amount-display");
+        if (manAmt) manAmt.textContent = formatted;
+        if (psAmt) psAmt.textContent = formatted;
+      }
+
       function initDeliveryMap() {
+        updateModalDeliveryUI();
         const isRider = state.deliveryMethod === "rider";
         const wrapper = document.getElementById("delivery-map-wrapper");
         const mapSec = document.getElementById("delivery-map-section");
-        const pickupNote = document.getElementById("delivery-pickup-note");
         if (wrapper) wrapper.classList.remove("hidden");
         if (mapSec) mapSec.classList.toggle("hidden", !isRider);
-        if (pickupNote) pickupNote.classList.toggle("hidden", isRider);
         if (!isRider) return;
 
         const mapEl = document.getElementById("nairobi-delivery-map");
@@ -1597,6 +1618,24 @@ try { inject(); } catch (_e) {}
         const payTabMan = document.getElementById("pay-tab-manual");
         if (payTabPs) payTabPs.addEventListener("click", function () { switchPaymentTab("paystack"); });
         if (payTabMan) payTabMan.addEventListener("click", function () { switchPaymentTab("manual"); });
+
+        // Checkout Modal Delivery Switcher (CBD Pickup vs Nairobi Rider + Map)
+        const modalPickupBtn = document.getElementById("modal-delivery-pickup-btn");
+        const modalRiderBtn = document.getElementById("modal-delivery-rider-btn");
+        if (modalPickupBtn) {
+          modalPickupBtn.addEventListener("click", function () {
+            state.deliveryMethod = "pickup";
+            renderCart();
+            initDeliveryMap();
+          });
+        }
+        if (modalRiderBtn) {
+          modalRiderBtn.addEventListener("click", function () {
+            state.deliveryMethod = "rider";
+            renderCart();
+            initDeliveryMap();
+          });
+        }
 
         // Nairobi Map Picker: GPS button & Landmark Search
         const gpsBtn = document.getElementById("map-use-gps-btn");

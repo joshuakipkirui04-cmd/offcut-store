@@ -1010,10 +1010,25 @@
 
       <!-- SHARED DELIVERY LOCATION & NAIROBI MAP PICKER -->
       <div id="delivery-map-wrapper" class="px-5 pt-4 space-y-2.5">
-        <div id="delivery-pickup-note" class="hidden bg-[#131315] border border-white/10 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <p class="text-xs text-[#f2f0ec]"><strong>CBD Pickup (Free)</strong> — No rider map needed.</p>
-          <span class="text-[10px] uppercase tracking-[0.12em] text-[#43b02a] font-bold">Pickup</span>
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            id="modal-delivery-pickup-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl border text-left text-[11px] transition-colors border-[#43b02a] bg-[#43b02a]/15 text-[#f2f0ec]"
+          >
+            <p class="font-bold">CBD Pickup</p>
+            <p class="text-[10px] text-[#97948e]">Free · No map needed</p>
+          </button>
+          <button
+            id="modal-delivery-rider-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl border text-left text-[11px] transition-colors border-white/15 bg-[#131315] text-[#97948e] hover:text-white"
+          >
+            <p class="font-bold">🛵 Nairobi Rider</p>
+            <p class="text-[10px] text-[#97948e]">+KSh 300 · Pin on Map</p>
+          </button>
         </div>
+        <div id="delivery-pickup-note" class="hidden"></div>
 
         <div id="delivery-map-section" class="bg-[#131315] border border-white/15 rounded-xl p-3 space-y-2.5">
           <div class="flex items-center justify-between gap-2">

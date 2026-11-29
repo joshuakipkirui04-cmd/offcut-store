@@ -118,7 +118,8 @@ try { inject(); } catch (_e) {}
         sellerUnlocked: false,
         sellerShopName: "Offcut Nairobi",
         sellerTab: "upload",
-        orderFilter: "All", // "upload" | "inventory" | "orders"
+        orderFilter: "All",
+        deliveryPin: null, // "upload" | "inventory" | "orders"
         detailAngle: "front",
         showroomFlippedId: null,
         uploadImage: SAMPLE_PHOTOS[0],
@@ -481,6 +482,114 @@ try { inject(); } catch (_e) {}
           : "flex-1 py-2 px-3 rounded-xl text-[11px] font-bold uppercase tracking-[0.1em] border border-white/15 text-[#97948e] hover:text-white transition-colors";
       }
 
+      let deliveryMap = null;
+      let deliveryMarker = null;
+
+      function setDeliveryPin(lat, lng, label) {
+        const cleanLat = Number(lat);
+        const cleanLng = Number(lng);
+        if (Number.isNaN(cleanLat) || Number.isNaN(cleanLng)) return;
+        state.deliveryPin = {
+          lat: cleanLat,
+          lng: cleanLng,
+          label: label || (cleanLat.toFixed(5) + ", " + cleanLng.toFixed(5))
+        };
+        const statusEl = document.getElementById("delivery-pin-status");
+        if (statusEl) {
+          statusEl.innerHTML =
+            '<span class="text-[#43b02a] font-semibold">Pinned:</span> ' +
+            escapeHtml(state.deliveryPin.label) +
+            ' <span class="text-slate-500">(' + cleanLat.toFixed(4) + ", " + cleanLng.toFixed(4) + ")</span>";
+        }
+        if (deliveryMap && window.L) {
+          if (!deliveryMarker) {
+            deliveryMarker = window.L.marker([cleanLat, cleanLng], { draggable: true }).addTo(deliveryMap);
+            deliveryMarker.on("dragend", function () {
+              const pos = deliveryMarker.getLatLng();
+              setDeliveryPin(pos.lat, pos.lng, "Custom map pin");
+              reverseGeocodeNairobi(pos.lat, pos.lng);
+            });
+          } else {
+            deliveryMarker.setLatLng([cleanLat, cleanLng]);
+          }
+          deliveryMap.setView([cleanLat, cleanLng], Math.max(deliveryMap.getZoom(), 15));
+        }
+      }
+
+      async function reverseGeocodeNairobi(lat, lng) {
+        try {
+          const r = await fetch(
+            "https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=" +
+              encodeURIComponent(lat) +
+              "&lon=" +
+              encodeURIComponent(lng)
+          );
+          if (!r.ok) return;
+          const data = await r.json();
+          const addr = data && data.address;
+          const shortName = addr
+            ? [addr.road || addr.neighbourhood || addr.suburb, addr.suburb || addr.city_district || addr.city]
+                .filter(Boolean)
+                .filter(function (v, i, a) { return a.indexOf(v) === i; })
+                .join(", ")
+            : (data && data.display_name ? data.display_name.split(",").slice(0, 2).join(", ") : "");
+          if (shortName && state.deliveryPin) {
+            state.deliveryPin.label = shortName;
+            const statusEl = document.getElementById("delivery-pin-status");
+            if (statusEl) {
+              statusEl.innerHTML =
+                '<span class="text-[#43b02a] font-semibold">Pinned:</span> ' +
+                escapeHtml(shortName) +
+                ' <span class="text-slate-500">(' + Number(lat).toFixed(4) + ", " + Number(lng).toFixed(4) + ")</span>";
+            }
+          }
+        } catch (_e) {}
+      }
+
+      function initDeliveryMap() {
+        const isRider = state.deliveryMethod === "rider";
+        const wrapper = document.getElementById("delivery-map-wrapper");
+        const mapSec = document.getElementById("delivery-map-section");
+        const pickupNote = document.getElementById("delivery-pickup-note");
+        if (wrapper) wrapper.classList.remove("hidden");
+        if (mapSec) mapSec.classList.toggle("hidden", !isRider);
+        if (pickupNote) pickupNote.classList.toggle("hidden", isRider);
+        if (!isRider) return;
+
+        const mapEl = document.getElementById("nairobi-delivery-map");
+        if (!mapEl || !window.L) return;
+        if (!deliveryMap) {
+          const startLat = state.deliveryPin ? state.deliveryPin.lat : -1.286389;
+          const startLng = state.deliveryPin ? state.deliveryPin.lng : 36.817223;
+          deliveryMap = window.L.map(mapEl, { zoomControl: true }).setView([startLat, startLng], 13);
+          window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap"
+          }).addTo(deliveryMap);
+          deliveryMap.on("click", function (ev) {
+            setDeliveryPin(ev.latlng.lat, ev.latlng.lng, "Pinned location");
+            reverseGeocodeNairobi(ev.latlng.lat, ev.latlng.lng);
+          });
+        }
+        window.setTimeout(function () {
+          if (deliveryMap) deliveryMap.invalidateSize();
+        }, 160);
+      }
+
+      function getCheckoutLocationString() {
+        if (state.deliveryMethod !== "rider") {
+          return "Nairobi CBD Pickup";
+        }
+        const noteEl = document.getElementById("shared-delivery-note");
+        const note = noteEl ? noteEl.value.trim() : "";
+        if (state.deliveryPin) {
+          const mapsUrl = "https://maps.google.com/?q=" + state.deliveryPin.lat.toFixed(6) + "," + state.deliveryPin.lng.toFixed(6);
+          const place = [state.deliveryPin.label, note].filter(Boolean).join(" — ");
+          return (place || "Nairobi Delivery Pin") + " | " + mapsUrl;
+        }
+        return note || "Nairobi Rider Delivery";
+      }
+
       function setMpesaResultScreen(opts) {
         const badge = document.getElementById("mpesa-result-badge");
         const title = document.getElementById("mpesa-result-title");
@@ -500,6 +609,8 @@ try { inject(); } catch (_e) {}
         document.getElementById("mpesa-whatsapp-confirm-link").href = opts.waHref;
         const tabs = document.getElementById("mpesa-method-tabs");
         if (tabs) tabs.classList.add("hidden");
+        const mapWrap = document.getElementById("delivery-map-wrapper");
+        if (mapWrap) mapWrap.classList.add("hidden");
         const psForm = document.getElementById("paystack-checkout-step");
         if (psForm) psForm.classList.add("hidden");
         document.getElementById("mpesa-phone-step").classList.add("hidden");
@@ -537,6 +648,7 @@ try { inject(); } catch (_e) {}
         document.getElementById("mpesa-code-input").value = "";
         document.getElementById("cart-drawer-backdrop").classList.add("hidden");
         document.getElementById("mpesa-modal").classList.remove("hidden");
+        initDeliveryMap();
       }
 
       function normalizeKenyanPhone(raw) {
@@ -724,6 +836,13 @@ try { inject(); } catch (_e) {}
                     ? '<div class="flex items-center gap-2">' + rejectBtnHtml + '<button type="button" data-advance-order="' + escapeHtml(o.id) + '" data-next-status="' + stage.nextKey + '" class="px-4 py-1.5 rounded-full text-[11px] font-bold transition-colors ' + stage.nextBtnCls + '">' + stage.nextLabel + "</button></div>"
                     : '<span class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/30">✓ Completed</span>');
 
+              const locParts = String(o.location || "").split(" | ");
+              const cleanLocText = locParts[0] || "Nairobi CBD";
+              const mapsLink = locParts.find(function (part) { return part.trim().startsWith("https://maps.google.com/"); }) || "";
+              const mapsBtnHtml = mapsLink
+                ? '<a href="' + escapeHtml(mapsLink.trim()) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border border-sky-400/40 text-sky-300 hover:bg-sky-500/15 transition-colors">📍 Open in Google Maps</a>'
+                : "";
+
               return (
                 '<div class="bg-[#171a22] border border-white/15 rounded-xl p-4 space-y-3">' +
                   '<div class="flex flex-wrap items-start justify-between gap-3">' +
@@ -737,7 +856,7 @@ try { inject(); } catch (_e) {}
                         '<p class="text-slate-300"><span class="text-slate-500">Items:</span> <strong class="text-white">' + escapeHtml(itemsText) + "</strong></p>" +
                         '<p class="text-slate-300"><span class="text-slate-500">Ref Code:</span> <span class="font-mono font-bold text-[#43b02a]">' + escapeHtml(o.receipt) + "</span></p>" +
                         '<p class="text-slate-300"><span class="text-slate-500">Buyer Phone:</span> ' + escapeHtml(o.phone || "Not provided") + "</p>" +
-                        '<p class="text-slate-300"><span class="text-slate-500">Delivery:</span> ' + escapeHtml(o.delivery) + " — " + escapeHtml(o.location) + "</p>" +
+                        '<p class="text-slate-300"><span class="text-slate-500">Delivery:</span> ' + escapeHtml(o.delivery) + " — " + escapeHtml(cleanLocText) + "</p>" +
                       "</div>" +
                     "</div>" +
                     '<div class="text-right shrink-0">' +
@@ -748,9 +867,12 @@ try { inject(); } catch (_e) {}
                   '<p class="text-[11px] text-slate-400 bg-white/[0.03] border border-white/10 rounded-lg px-3 py-1.5">' + (isRejected ? "This order was rejected and hidden from active orders." : stage.hint) + "</p>" +
                   '<div class="flex flex-wrap items-center gap-1.5">' + stepsHtml + "</div>" +
                   '<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">' +
-                    '<a href="' + waHref + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border border-[#25D366]/40 text-[#25D366] hover:bg-[#25D366]/15 transition-colors">' +
-                      "WhatsApp Buyer (" + stage.label + ")" +
-                    "</a>" +
+                    '<div class="flex flex-wrap items-center gap-2">' +
+                      '<a href="' + waHref + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border border-[#25D366]/40 text-[#25D366] hover:bg-[#25D366]/15 transition-colors">' +
+                        "WhatsApp Buyer (" + stage.label + ")" +
+                      "</a>" +
+                      mapsBtnHtml +
+                    "</div>" +
                     nextActionHtml +
                   "</div>" +
                 "</div>"
@@ -1476,6 +1598,68 @@ try { inject(); } catch (_e) {}
         if (payTabPs) payTabPs.addEventListener("click", function () { switchPaymentTab("paystack"); });
         if (payTabMan) payTabMan.addEventListener("click", function () { switchPaymentTab("manual"); });
 
+        // Nairobi Map Picker: GPS button & Landmark Search
+        const gpsBtn = document.getElementById("map-use-gps-btn");
+        if (gpsBtn) {
+          gpsBtn.addEventListener("click", function () {
+            if (!navigator.geolocation) {
+              showToast("GPS not supported on this browser — tap the map instead.");
+              return;
+            }
+            gpsBtn.textContent = "Locating...";
+            navigator.geolocation.getCurrentPosition(
+              function (pos) {
+                gpsBtn.textContent = "Use My Location";
+                setDeliveryPin(pos.coords.latitude, pos.coords.longitude, "My Current Location");
+                reverseGeocodeNairobi(pos.coords.latitude, pos.coords.longitude);
+                showToast("Delivery pin dropped at your location!", "mpesa");
+              },
+              function () {
+                gpsBtn.textContent = "Use My Location";
+                showToast("Location permission denied — tap the map or search your estate.");
+              },
+              { enableHighAccuracy: true, timeout: 10000 }
+            );
+          });
+        }
+
+        async function runNairobiMapSearch() {
+          const qInput = document.getElementById("map-search-input");
+          const q = qInput ? qInput.value.trim() : "";
+          if (!q) return;
+          const searchBtn = document.getElementById("map-search-btn");
+          if (searchBtn) searchBtn.textContent = "...";
+          try {
+            const url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ke&q=" + encodeURIComponent(q + ", Nairobi, Kenya");
+            const r = await fetch(url);
+            const results = await r.json();
+            if (Array.isArray(results) && results.length > 0) {
+              const hit = results[0];
+              const label = hit.display_name ? hit.display_name.split(",").slice(0, 2).join(", ") : q;
+              setDeliveryPin(hit.lat, hit.lon, label);
+              showToast("Pinned: " + label, "mpesa");
+            } else {
+              showToast("Location not found — try another Nairobi landmark or tap the map.");
+            }
+          } catch (_e) {
+            showToast("Search unavailable — tap directly on the map to drop your pin.");
+          } finally {
+            if (searchBtn) searchBtn.textContent = "Find";
+          }
+        }
+
+        const mapSearchBtn = document.getElementById("map-search-btn");
+        const mapSearchInput = document.getElementById("map-search-input");
+        if (mapSearchBtn) mapSearchBtn.addEventListener("click", runNairobiMapSearch);
+        if (mapSearchInput) {
+          mapSearchInput.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              runNairobiMapSearch();
+            }
+          });
+        }
+
         // Option 2: Instant M-Pesa STK Push via Paystack
         const paystackForm = document.getElementById("paystack-checkout-step");
         if (paystackForm) {
@@ -1483,7 +1667,7 @@ try { inject(); } catch (_e) {}
             e.preventDefault();
             const phone = normalizeKenyanPhone(document.getElementById("paystack-phone-input").value);
             const email = document.getElementById("paystack-email-input").value.trim() || (state.user && state.user.email) || "";
-            const location = document.getElementById("paystack-location-input").value.trim() || "Nairobi CBD";
+            const location = getCheckoutLocationString();
             const phoneErr = document.getElementById("paystack-phone-error");
             const statusErr = document.getElementById("paystack-status-error");
             const submitBtn = document.getElementById("paystack-submit-btn");
@@ -1576,7 +1760,7 @@ try { inject(); } catch (_e) {}
           phoneErr.classList.add("hidden");
 
           const totals = getCartTotals();
-          const location = document.getElementById("mpesa-location-input").value.trim() || "Nairobi CBD";
+          const location = getCheckoutLocationString();
           const deliveryLabel = state.deliveryMethod === "rider" ? "Nairobi Rider (KSh 300)" : "CBD Pickup (Free)";
           const orderItems = state.cart.map(function (i) {
             return { productId: i.productId, name: i.name, size: i.size, qty: i.qty, price: i.price };

@@ -18,6 +18,8 @@
     rel="stylesheet"
   />
   
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 </head>
 <body class="bg-spotlight flex flex-col min-h-screen">
   <!-- Garment-Synced Mood Lighting + Magnetic Cursor Ring -->
@@ -1006,6 +1008,53 @@
         </button>
       </div>
 
+      <!-- SHARED DELIVERY LOCATION & NAIROBI MAP PICKER -->
+      <div id="delivery-map-wrapper" class="px-5 pt-4 space-y-2.5">
+        <div id="delivery-pickup-note" class="hidden bg-[#131315] border border-white/10 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <p class="text-xs text-[#f2f0ec]"><strong>CBD Pickup (Free)</strong> — No rider map needed.</p>
+          <span class="text-[10px] uppercase tracking-[0.12em] text-[#43b02a] font-bold">Pickup</span>
+        </div>
+
+        <div id="delivery-map-section" class="bg-[#131315] border border-white/15 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[10px] font-bold uppercase tracking-[0.14em] text-[#f2f0ec]">📍 Pin Delivery Location (Nairobi)</p>
+            <button
+              id="map-use-gps-btn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg bg-[#43b02a]/20 border border-[#43b02a]/50 text-[#43b02a] hover:bg-[#43b02a] hover:text-white text-[10px] font-bold uppercase tracking-[0.08em] transition-colors"
+            >
+              Use My Location
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <input
+              id="map-search-input"
+              type="text"
+              placeholder="Search estate or landmark (e.g. Yaya Centre, TRM, Westgate)"
+              class="flex-1 bg-[#18181c] border border-white/15 rounded-lg px-3 py-1.5 text-xs text-[#f2f0ec] focus:outline-none focus:border-[#43b02a]"
+            />
+            <button
+              id="map-search-btn"
+              type="button"
+              class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white transition-colors"
+            >
+              Find
+            </button>
+          </div>
+
+          <div id="nairobi-delivery-map" class="w-full h-44 rounded-lg overflow-hidden border border-white/15 bg-[#0f1117] z-0"></div>
+          <p id="delivery-pin-status" class="text-[11px] text-[#97948e]">Tap anywhere on the map or drag the pin to your gate.</p>
+
+          <input
+            id="shared-delivery-note"
+            type="text"
+            placeholder="Building / Floor / Gate note (e.g. Block B, 2nd floor, black gate)"
+            class="w-full bg-[#18181c] border border-white/15 rounded-lg px-3 py-2 text-xs text-[#f2f0ec] focus:outline-none focus:border-white/40"
+          />
+        </div>
+      </div>
+
       <!-- STEP 1A: Instant M-Pesa STK Push (Paystack Verified) -->
       <form id="paystack-checkout-step" class="p-5 sm:p-6 space-y-4">
         <div class="bg-[#131315] border border-[#43b02a]/35 rounded-xl p-4 flex items-center justify-between gap-2">
@@ -1045,17 +1094,7 @@
           />
         </div>
 
-        <div>
-          <label for="paystack-location-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
-            Delivery Location / Pickup Note
-          </label>
-          <input
-            id="paystack-location-input"
-            type="text"
-            placeholder="e.g. Kilimani, Yaya Centre or CBD Pickup"
-            class="w-full bg-[#131315] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-[#f2f0ec] focus:outline-none focus:border-white/40"
-          />
-        </div>
+
 
         <p id="paystack-status-error" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-2"></p>
 
@@ -1122,17 +1161,7 @@
           <p id="mpesa-phone-error" class="hidden text-xs text-red-400 mt-1">Enter a valid Kenyan phone number (e.g. 0712345678 or 0110123456).</p>
         </div>
 
-        <div>
-          <label for="mpesa-location-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
-            Delivery Location / Pickup Note
-          </label>
-          <input
-            id="mpesa-location-input"
-            type="text"
-            placeholder="e.g. Kilimani, Yaya Centre or CBD Pickup"
-            class="w-full bg-[#131315] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-[#f2f0ec] focus:outline-none focus:border-white/40"
-          />
-        </div>
+
 
         <button
           type="submit"

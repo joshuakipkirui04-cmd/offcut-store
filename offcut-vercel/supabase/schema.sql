@@ -82,6 +82,11 @@ create policy "Seller can update order status"
   on public.orders for update
   using (public.is_store_seller());
 
+drop policy if exists "Anyone can place orders" on public.orders;
+create policy "Anyone can place orders"
+  on public.orders for insert
+  with check (status = 'Pending');
+
 -- 4. Public Storage Bucket for Compressed Garment Photos
 insert into storage.buckets (id, name, public)
 values ('garments', 'garments', true)

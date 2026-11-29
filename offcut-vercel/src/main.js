@@ -474,17 +474,76 @@ try { inject(); } catch (_e) {}
       }
 
       /* ==================== M-PESA CHECKOUT ==================== */
+      function switchPaymentTab(tab) {
+        const isPaystack = tab === "paystack";
+        const psTab = document.getElementById("pay-tab-paystack");
+        const manTab = document.getElementById("pay-tab-manual");
+        const psForm = document.getElementById("paystack-checkout-step");
+        const manForm = document.getElementById("mpesa-phone-step");
+        if (!psTab || !manTab || !psForm || !manForm) return;
+        psForm.classList.toggle("hidden", !isPaystack);
+        manForm.classList.toggle("hidden", isPaystack);
+        psTab.className = isPaystack
+          ? "flex-1 py-2 px-3 rounded-xl text-[11px] font-bold uppercase tracking-[0.1em] border border-[#43b02a] bg-[#43b02a]/20 text-[#43b02a] transition-colors"
+          : "flex-1 py-2 px-3 rounded-xl text-[11px] font-bold uppercase tracking-[0.1em] border border-white/15 text-[#97948e] hover:text-white transition-colors";
+        manTab.className = !isPaystack
+          ? "flex-1 py-2 px-3 rounded-xl text-[11px] font-bold uppercase tracking-[0.1em] border border-amber-400 bg-amber-500/20 text-amber-300 transition-colors"
+          : "flex-1 py-2 px-3 rounded-xl text-[11px] font-bold uppercase tracking-[0.1em] border border-white/15 text-[#97948e] hover:text-white transition-colors";
+      }
+
+      function setMpesaResultScreen(opts) {
+        const badge = document.getElementById("mpesa-result-badge");
+        const title = document.getElementById("mpesa-result-title");
+        if (badge) {
+          badge.textContent = opts.verified ? "✓" : "⏳";
+          badge.className = opts.verified
+            ? "w-12 h-12 rounded-full bg-[#43b02a]/20 border border-[#43b02a] text-[#43b02a] mx-auto flex items-center justify-center text-xl font-bold"
+            : "w-12 h-12 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 mx-auto flex items-center justify-center text-xl font-bold";
+        }
+        if (title) {
+          title.textContent = opts.verified ? "Payment Verified!" : "Pending M-Pesa Verification";
+        }
+        document.getElementById("receipt-code").textContent = opts.code;
+        document.getElementById("receipt-phone").textContent = opts.phone;
+        document.getElementById("receipt-amount").textContent = formatKES(opts.total);
+        document.getElementById("mpesa-receipt-msg").textContent = opts.message;
+        document.getElementById("mpesa-whatsapp-confirm-link").href = opts.waHref;
+        const tabs = document.getElementById("mpesa-method-tabs");
+        if (tabs) tabs.classList.add("hidden");
+        const psForm = document.getElementById("paystack-checkout-step");
+        if (psForm) psForm.classList.add("hidden");
+        document.getElementById("mpesa-phone-step").classList.add("hidden");
+        document.getElementById("mpesa-success-step").classList.remove("hidden");
+      }
+
       function openMpesaModal() {
         const totals = getCartTotals();
         if (totals.total <= 0) return;
-        document.getElementById("mpesa-amount-display").textContent = formatKES(totals.total);
-        if (state.user && state.user.phone && !document.getElementById("mpesa-phone-input").value) {
-          document.getElementById("mpesa-phone-input").value = state.user.phone;
+        const formatted = formatKES(totals.total);
+        document.getElementById("mpesa-amount-display").textContent = formatted;
+        const psAmt = document.getElementById("paystack-amount-display");
+        if (psAmt) psAmt.textContent = formatted;
+        if (state.user && state.user.phone) {
+          if (!document.getElementById("mpesa-phone-input").value) {
+            document.getElementById("mpesa-phone-input").value = state.user.phone;
+          }
+          const psPhone = document.getElementById("paystack-phone-input");
+          if (psPhone && !psPhone.value) psPhone.value = state.user.phone;
         }
-        document.getElementById("mpesa-phone-step").classList.remove("hidden");
+        if (state.user && state.user.email) {
+          const psEmail = document.getElementById("paystack-email-input");
+          if (psEmail && !psEmail.value) psEmail.value = state.user.email;
+        }
+        const tabs = document.getElementById("mpesa-method-tabs");
+        if (tabs) tabs.classList.remove("hidden");
+        switchPaymentTab("paystack");
         document.getElementById("mpesa-success-step").classList.add("hidden");
         document.getElementById("mpesa-phone-error").classList.add("hidden");
         document.getElementById("mpesa-code-error").classList.add("hidden");
+        const psErr = document.getElementById("paystack-status-error");
+        if (psErr) psErr.classList.add("hidden");
+        const psPhoneErr = document.getElementById("paystack-phone-error");
+        if (psPhoneErr) psPhoneErr.classList.add("hidden");
         document.getElementById("mpesa-code-input").value = "";
         document.getElementById("cart-drawer-backdrop").classList.add("hidden");
         document.getElementById("mpesa-modal").classList.remove("hidden");
@@ -581,10 +640,12 @@ try { inject(); } catch (_e) {}
           { key: "Dispatched", label: "Dispatched", badge: "Dispatched", badgeCls: "bg-sky-500/20 text-sky-300 border-sky-400/40", stepCls: "bg-sky-500/25 text-sky-200 border-sky-400/50", nextKey: null, nextLabel: "✓ Dispatched", nextBtnCls: "bg-white/10 text-slate-300 cursor-default" }
         ];
 
-        const counts = { All: state.orders.length, Pending: 0, Paid: 0, Packed: 0, Dispatched: 0 };
+        const counts = { All: 0, Pending: 0, Paid: 0, Packed: 0, Dispatched: 0, Failed: 0 };
         state.orders.forEach(function (o) {
-          const k = counts[o.status] !== undefined ? o.status : "Pending";
-          counts[k] += 1;
+          const st = o.status || "Pending";
+          if (counts[st] !== undefined) counts[st] += 1;
+          else counts.Pending += 1;
+          if (st !== "Failed") counts.All += 1;
         });
         document.querySelectorAll("#seller-order-filters .order-filter-btn").forEach(function (btn) {
           const f = btn.dataset.orderFilter;
@@ -597,7 +658,7 @@ try { inject(); } catch (_e) {}
         });
 
         const filteredOrders = state.orderFilter === "All"
-          ? state.orders
+          ? state.orders.filter(function (o) { return (o.status || "Pending") !== "Failed"; })
           : state.orders.filter(function (o) {
               return (o.status || "Pending") === state.orderFilter;
             });
@@ -642,16 +703,22 @@ try { inject(); } catch (_e) {}
                 );
               }).join("");
 
-              const nextActionHtml = stage.nextKey
-                ? '<button type="button" data-advance-order="' + escapeHtml(o.id) + '" data-next-status="' + stage.nextKey + '" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-colors ' + stage.nextBtnCls + '">' + stage.nextLabel + "</button>"
-                : '<span class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/30">✓ Completed</span>';
+              const isRejected = o.status === "Failed";
+              const rejectBtnHtml = !isRejected && o.status === "Pending"
+                ? '<button type="button" data-reject-order="' + escapeHtml(o.id) + '" class="px-3 py-1.5 rounded-full text-[11px] font-bold border border-red-400/40 text-red-300 hover:bg-red-500/20 transition-colors">✕ Reject / Fake</button>'
+                : "";
+              const nextActionHtml = isRejected
+                ? '<span class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-red-500/15 text-red-300 border border-red-400/30">✕ Rejected / Unverified</span>'
+                : (stage.nextKey
+                    ? '<div class="flex items-center gap-2">' + rejectBtnHtml + '<button type="button" data-advance-order="' + escapeHtml(o.id) + '" data-next-status="' + stage.nextKey + '" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-colors ' + stage.nextBtnCls + '">' + stage.nextLabel + "</button></div>"
+                    : '<span class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/30">✓ Completed</span>');
 
               return (
                 '<div class="bg-[#171a22] border border-white/10 rounded-xl p-4 space-y-3">' +
                   '<div class="flex flex-wrap items-start justify-between gap-3">' +
                     '<div class="space-y-1 min-w-0">' +
                       '<div class="flex items-center gap-2 flex-wrap">' +
-                        '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.1em] border ' + stage.badgeCls + '">' + stage.badge + "</span>" +
+                        '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.1em] border ' + (isRejected ? "bg-red-500/20 text-red-300 border-red-400/40" : stage.badgeCls) + '">' + (isRejected ? "Rejected · Fake/Unpaid" : stage.badge) + "</span>" +
                         '<span class="font-mono text-xs font-bold text-[#43b02a]">' + escapeHtml(o.receipt) + "</span>" +
                         '<span class="text-[11px] text-[#94a3b8]">· ' + escapeHtml(o.time) + "</span>" +
                         '<span class="text-[11px] text-[#94a3b8]">· ' + escapeHtml(o.phone) + "</span>" +
@@ -1089,6 +1156,100 @@ try { inject(); } catch (_e) {}
             setMode(isSeller ? "seller" : "buyer");
             showToast(isSeller ? "Signed in to Cloud — Seller Mode unlocked!" : "Signed in as " + state.user.name, "mpesa");
             syncFromSupabase();
+      async function handlePaystackReturn() {
+        const params = new URLSearchParams(window.location.search);
+        const ref = params.get("paystack_ref") || params.get("reference") || params.get("trxref");
+        if (!ref) return;
+
+        try {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        } catch (_e) {}
+
+        showToast("Verifying M-Pesa payment with Paystack...", "mpesa");
+        try {
+          const res = await fetch("/api/paystack/verify?reference=" + encodeURIComponent(ref));
+          const data = await res.json();
+          if (!res.ok || !data.verified) {
+            showToast((data && (data.message || data.error)) || "Payment was not completed.");
+            return;
+          }
+
+          let pending = null;
+          try {
+            pending = JSON.parse(sessionStorage.getItem("offcut_pending_paystack") || "null");
+            sessionStorage.removeItem("offcut_pending_paystack");
+          } catch (_e) {}
+
+          const meta = data.metadata || {};
+          const phone = (pending && pending.phone) || meta.phone || "";
+          const email = (pending && pending.email) || (state.user && state.user.email) || "";
+          const location = (pending && pending.location) || meta.location || "Nairobi CBD";
+          const deliveryLabel = (pending && pending.delivery) || meta.delivery || "CBD Pickup (Free)";
+          const orderItems = (pending && pending.items) || (Array.isArray(meta.items) ? meta.items : []);
+          const total = data.amount || (pending && pending.total) || 0;
+
+          const verifiedOrder = {
+            id: "PS-" + Date.now(),
+            receipt: data.reference || ref,
+            buyerEmail: email,
+            phone: phone,
+            location: location,
+            delivery: deliveryLabel,
+            items: orderItems,
+            total: total,
+            status: "Paid",
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          };
+
+          if (isCloudConfigured && supabase) {
+            try {
+              const { error } = await supabase.from("orders").insert({
+                receipt: verifiedOrder.receipt,
+                buyer_email: verifiedOrder.buyerEmail,
+                phone: verifiedOrder.phone,
+                location: verifiedOrder.location,
+                delivery: verifiedOrder.delivery,
+                items: verifiedOrder.items,
+                total: verifiedOrder.total,
+                status: "Pending"
+              });
+              if (error) console.warn("Paystack cloud order insert warning:", error);
+            } catch (_e) {}
+          }
+
+          state.orders.unshift(verifiedOrder);
+          state.cart = [];
+          persistState();
+          renderCart();
+          renderBuyerView();
+
+          const itemsSummary = orderItems.map(function (i) { return i.qty + "x " + i.name + " (" + i.size + ")"; }).join(", ");
+          const waText = encodeURIComponent(
+            "Hi Offcut! I just completed an Instant M-Pesa payment via Paystack.\n" +
+            "Ref: " + verifiedOrder.receipt + "\n" +
+            "Total: " + formatKES(total) + "\n" +
+            "Items: " + itemsSummary + "\n" +
+            "Delivery: " + deliveryLabel + " — " + location + "\n" +
+            "Phone: " + phone
+          );
+
+          document.getElementById("mpesa-modal").classList.remove("hidden");
+          setMpesaResultScreen({
+            verified: true,
+            code: verifiedOrder.receipt,
+            phone: phone || "Verified via Paystack",
+            total: total,
+            waHref: "https://wa.me/" + WHATSAPP_PHONE + "?text=" + waText,
+            message: "Your M-Pesa payment (" + verifiedOrder.receipt + ") has been verified by Paystack. Tap below to message Offcut Nairobi on WhatsApp for delivery coordination."
+          });
+          showToast("Payment verified (" + verifiedOrder.receipt + ")!", "mpesa");
+        } catch (err) {
+          console.error("Paystack verify error:", err);
+          showToast("Could not verify payment. Contact seller on WhatsApp.");
+        }
+      }
+      handlePaystackReturn();
+
             return;
           }
 
@@ -1386,14 +1547,100 @@ try { inject(); } catch (_e) {}
           window.setTimeout(function () { btn.textContent = "Copy Number"; }, 2000);
         });
 
+        // Payment method tab switcher
+        const payTabPs = document.getElementById("pay-tab-paystack");
+        const payTabMan = document.getElementById("pay-tab-manual");
+        if (payTabPs) payTabPs.addEventListener("click", function () { switchPaymentTab("paystack"); });
+        if (payTabMan) payTabMan.addEventListener("click", function () { switchPaymentTab("manual"); });
+
+        // Option 2: Instant M-Pesa STK Push via Paystack
+        const paystackForm = document.getElementById("paystack-checkout-step");
+        if (paystackForm) {
+          paystackForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            const phone = normalizeKenyanPhone(document.getElementById("paystack-phone-input").value);
+            const email = document.getElementById("paystack-email-input").value.trim() || (state.user && state.user.email) || "";
+            const location = document.getElementById("paystack-location-input").value.trim() || "Nairobi CBD";
+            const phoneErr = document.getElementById("paystack-phone-error");
+            const statusErr = document.getElementById("paystack-status-error");
+            const submitBtn = document.getElementById("paystack-submit-btn");
+
+            if (!phone) {
+              phoneErr.classList.remove("hidden");
+              return;
+            }
+            phoneErr.classList.add("hidden");
+            statusErr.classList.add("hidden");
+
+            const totals = getCartTotals();
+            const deliveryLabel = state.deliveryMethod === "rider" ? "Nairobi Rider (KSh 300)" : "CBD Pickup (Free)";
+            const orderItems = state.cart.map(function (i) {
+              return { productId: i.productId, name: i.name, size: i.size, qty: i.qty, price: i.price };
+            });
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Connecting to M-Pesa...";
+            try {
+              const resp = await fetch("/api/paystack/initialize", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  total: totals.total,
+                  phone: phone,
+                  email: email,
+                  location: location,
+                  delivery: deliveryLabel,
+                  items: orderItems
+                })
+              });
+              const data = await resp.json();
+              if (!resp.ok || !data.authorization_url) {
+                statusErr.textContent = (data && data.error) || "Instant M-Pesa is not ready yet. Switch to Send Money (0718 324 298) above.";
+                statusErr.classList.remove("hidden");
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Pay Now with M-Pesa (Instant)";
+                return;
+              }
+              try {
+                sessionStorage.setItem("offcut_pending_paystack", JSON.stringify({
+                  reference: data.reference,
+                  phone: phone,
+                  email: email,
+                  location: location,
+                  delivery: deliveryLabel,
+                  items: orderItems,
+                  total: totals.total
+                }));
+              } catch (_e) {}
+              window.location.href = data.authorization_url;
+            } catch (_err) {
+              statusErr.textContent = "Could not reach payment server. Switch to Send Money (0718 324 298) above.";
+              statusErr.classList.remove("hidden");
+              submitBtn.disabled = false;
+              submitBtn.textContent = "Pay Now with M-Pesa (Instant)";
+            }
+          });
+        }
+
+        // Option 1: Tightened Send Money (0718 324 298) — strict 10-char code, duplicate check, NO stock deduction until Seller confirms Paid
         document.getElementById("mpesa-phone-step").addEventListener("submit", async function (e) {
           e.preventDefault();
-          const rawCode = document.getElementById("mpesa-code-input").value.trim().toUpperCase();
+          const rawCode = document.getElementById("mpesa-code-input").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
           const phone = normalizeKenyanPhone(document.getElementById("mpesa-phone-input").value);
           const codeErr = document.getElementById("mpesa-code-error");
           const phoneErr = document.getElementById("mpesa-phone-error");
 
-          if (rawCode.length < 6) {
+          if (!/^[A-Z0-9]{10}$/.test(rawCode) || !/[A-Z]/.test(rawCode) || !/[0-9]/.test(rawCode)) {
+            codeErr.textContent = "Enter the exact 10-character M-Pesa code from your SMS (letters & numbers, e.g. TK84M9P2Q1).";
+            codeErr.classList.remove("hidden");
+            return;
+          }
+
+          const dupLocal = state.orders.some(function (o) {
+            return String(o.receipt || "").toUpperCase() === rawCode && o.status !== "Failed";
+          });
+          if (dupLocal) {
+            codeErr.textContent = "This M-Pesa code has already been submitted. Please enter your new payment code.";
             codeErr.classList.remove("hidden");
             return;
           }
@@ -1413,7 +1660,7 @@ try { inject(); } catch (_e) {}
           });
 
           const newOrder = {
-            id: "ORD-" + (100 + state.orders.length + 1),
+            id: "ORD-" + Date.now(),
             receipt: rawCode,
             buyerEmail: (state.user && state.user.email) || "",
             phone: phone,
@@ -1425,10 +1672,10 @@ try { inject(); } catch (_e) {}
             time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           };
 
-          // Save order directly to Supabase so seller sees it live in Seller Mode -> Orders!
+          // Save order directly to Supabase (NO .select() so anon buyers pass RLS cleanly!)
           if (isCloudConfigured && supabase) {
             try {
-              const { data: insertedOrder } = await supabase
+              const { error } = await supabase
                 .from("orders")
                 .insert({
                   receipt: newOrder.receipt,
@@ -1439,48 +1686,42 @@ try { inject(); } catch (_e) {}
                   items: newOrder.items,
                   total: newOrder.total,
                   status: "Pending"
-                })
-                .select("id")
-                .single();
-              if (insertedOrder && insertedOrder.id) {
-                newOrder.id = insertedOrder.id;
+                });
+              if (error) {
+                console.error("Cloud order insert failed:", error);
+                showToast("Order logged locally — run the Supabase orders INSERT policy so it syncs to Seller Mode.");
               }
             } catch (err) {
               console.warn("Cloud order insert skipped:", err);
             }
           }
 
-          // Update local state
+          // Do NOT deduct stock yet — stock only deducts when Seller confirms M-Pesa SMS as Paid!
           state.orders.unshift(newOrder);
-          state.cart.forEach(function (cartItem) {
-            const prod = state.products.find(function (p) { return p.id === cartItem.productId; });
-            if (prod) prod.stock = Math.max(0, prod.stock - cartItem.qty);
-          });
           state.cart = [];
           persistState();
           renderCart();
           renderBuyerView();
 
-          // Build pre-filled WhatsApp notification message to Seller (0718 324 298)
           const itemsSummary = orderItems.map(function (i) { return i.qty + "x " + i.name + " (" + i.size + ")"; }).join(", ");
           const waText = encodeURIComponent(
-            "Hi Offcut! I just paid via M-Pesa Send Money.\n" +
+            "Hi Offcut! I submitted an M-Pesa Send Money order for verification.\n" +
             "M-Pesa Code: " + rawCode + "\n" +
             "Total: " + formatKES(totals.total) + "\n" +
             "Items: " + itemsSummary + "\n" +
             "Delivery: " + deliveryLabel + " — " + location + "\n" +
             "Phone: " + phone
           );
-          document.getElementById("mpesa-whatsapp-confirm-link").href = "https://wa.me/" + WHATSAPP_PHONE + "?text=" + waText;
 
-          document.getElementById("receipt-code").textContent = rawCode;
-          document.getElementById("receipt-phone").textContent = phone;
-          document.getElementById("receipt-amount").textContent = formatKES(totals.total);
-          document.getElementById("mpesa-receipt-msg").textContent =
-            "Your order (" + rawCode + ") has been recorded. Tap the green button below to send your order straight to the seller on WhatsApp (0718 324 298).";
-          document.getElementById("mpesa-phone-step").classList.add("hidden");
-          document.getElementById("mpesa-success-step").classList.remove("hidden");
-          showToast("Order recorded (" + rawCode + ")!", "mpesa");
+          setMpesaResultScreen({
+            verified: false,
+            code: rawCode,
+            phone: phone,
+            total: totals.total,
+            waHref: "https://wa.me/" + WHATSAPP_PHONE + "?text=" + waText,
+            message: "We logged code " + rawCode + ". Your order is NOT confirmed yet — the seller will verify your M-Pesa SMS on 0718 324 298 before packing. Tap below to send your order on WhatsApp."
+          });
+          showToast("Order logged — pending M-Pesa SMS verification", "mpesa");
         });
 
         document.getElementById("mpesa-done-btn").addEventListener("click", function () {
@@ -1954,7 +2195,43 @@ try { inject(); } catch (_e) {}
           }
         }
 
+        const refreshOrdBtn = document.getElementById("seller-refresh-orders-btn");
+        if (refreshOrdBtn) {
+          refreshOrdBtn.addEventListener("click", async function () {
+            refreshOrdBtn.textContent = "Refreshing...";
+            await syncFromSupabase();
+            refreshOrdBtn.textContent = "↻ Refresh";
+            showToast("Orders refreshed from cloud");
+          });
+        }
+
+        function deductOrderStockOnce(order) {
+          if (!order || order._stockDeducted || !Array.isArray(order.items)) return;
+          order._stockDeducted = true;
+          order.items.forEach(function (item) {
+            const prod = state.products.find(function (p) {
+              return (item.productId && String(p.id) === String(item.productId)) || p.name === item.name;
+            });
+            if (prod) {
+              prod.stock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 1));
+              updateProductInCloud(prod);
+            }
+          });
+        }
+
         document.getElementById("seller-orders-list").addEventListener("click", function (e) {
+          const rejectBtn = e.target.closest("[data-reject-order]");
+          if (rejectBtn) {
+            const order = state.orders.find(function (o) { return String(o.id) === String(rejectBtn.dataset.rejectOrder); });
+            if (!order) return;
+            order.status = "Failed";
+            persistState();
+            renderSellerDashboard();
+            updateOrderStatusInCloud(order);
+            showToast("Order " + order.receipt + " marked Rejected / Fake");
+            return;
+          }
+
           const advanceBtn = e.target.closest("[data-advance-order]");
           const stepBtn = e.target.closest("[data-set-order-status]");
           const targetId = advanceBtn ? advanceBtn.dataset.advanceOrder : (stepBtn ? stepBtn.dataset.setOrderStatus : null);
@@ -1963,9 +2240,14 @@ try { inject(); } catch (_e) {}
 
           const order = state.orders.find(function (o) { return String(o.id) === String(targetId); });
           if (!order || order.status === nextStatus) return;
+          const prevStatus = order.status;
           order.status = nextStatus;
+          if (prevStatus === "Pending" && (nextStatus === "Paid" || nextStatus === "Packed" || nextStatus === "Dispatched")) {
+            deductOrderStockOnce(order);
+          }
           persistState();
           renderSellerDashboard();
+          renderBuyerView();
           updateOrderStatusInCloud(order);
           const label = nextStatus === "Pending" ? "Ordered (Pending)" : nextStatus;
           showToast("Order " + order.receipt + " marked " + label);
@@ -2290,12 +2572,12 @@ try { inject(); } catch (_e) {}
             updateAccountUI();
           }
 
-          const { data: cloudOrders } = await supabase
+          const { data: cloudOrders, error: ordersErr } = await supabase
             .from("orders")
             .select("*")
             .order("created_at", { ascending: false })
-            .limit(50);
-          if (Array.isArray(cloudOrders) && cloudOrders.length > 0) {
+            .limit(100);
+          if (!ordersErr && Array.isArray(cloudOrders) && (cloudOrders.length > 0 || state.sellerUnlocked)) {
             state.orders = cloudOrders.map(function (o) {
               return {
                 id: o.id,

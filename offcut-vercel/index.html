@@ -758,7 +758,10 @@
         <div id="seller-panel-orders" class="hidden space-y-4">
           <div class="seller-card rounded-2xl border p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#f8fafc]">Order Fulfillment Pipeline</p>
+              <div class="flex items-center gap-2.5">
+                <p class="text-xs font-bold uppercase tracking-[0.14em] text-[#f8fafc]">Order Fulfillment Pipeline</p>
+                <button id="seller-refresh-orders-btn" type="button" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[10px] font-bold uppercase tracking-[0.1em] text-slate-200 transition-colors">↻ Refresh</button>
+              </div>
               <p class="text-[11px] text-[#94a3b8] mt-0.5">Ordered → Confirm Paid → Packed → Dispatched (tap any step to update &amp; sync)</p>
             </div>
             <div id="seller-order-filters" class="flex flex-wrap items-center gap-1.5">
@@ -776,6 +779,9 @@
               </button>
               <button type="button" data-order-filter="Dispatched" class="order-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border border-sky-400/40 text-sky-300 bg-sky-500/10 hover:bg-sky-500/20 transition-colors">
                 Dispatched (<span data-count="Dispatched">0</span>)
+              </button>
+              <button type="button" data-order-filter="Failed" class="order-filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold border border-red-400/40 text-red-300 bg-red-500/10 hover:bg-red-500/20 transition-colors">
+                Rejected (<span data-count="Failed">0</span>)
               </button>
             </div>
           </div>
@@ -960,8 +966,88 @@
         </button>
       </div>
 
-      <!-- STEP 1: Send Money Instructions + M-Pesa Code Confirmation -->
-      <form id="mpesa-phone-step" class="p-5 sm:p-6 space-y-4">
+      <!-- Payment Method Switcher -->
+      <div id="mpesa-method-tabs" class="px-5 pt-4 flex items-center gap-2">
+        <button
+          id="pay-tab-paystack"
+          type="button"
+          class="flex-1 py-2 px-3 rounded-xl text-[11px] font-bold uppercase tracking-[0.1em] border border-[#43b02a] bg-[#43b02a]/20 text-[#43b02a] transition-colors"
+        >
+          ⚡ Instant M-Pesa
+        </button>
+        <button
+          id="pay-tab-manual"
+          type="button"
+          class="flex-1 py-2 px-3 rounded-xl text-[11px] font-bold uppercase tracking-[0.1em] border border-white/15 text-[#97948e] hover:text-white transition-colors"
+        >
+          📱 Send Money
+        </button>
+      </div>
+
+      <!-- STEP 1A: Instant M-Pesa STK Push (Paystack Verified) -->
+      <form id="paystack-checkout-step" class="p-5 sm:p-6 space-y-4">
+        <div class="bg-[#131315] border border-[#43b02a]/35 rounded-xl p-4 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[10px] uppercase tracking-[0.14em] text-[#97948e]">Total to Pay</p>
+            <p id="paystack-amount-display" class="text-xl font-bold text-[#f2f0ec]">KSh 0</p>
+          </div>
+          <div class="text-right">
+            <span class="inline-block px-2.5 py-1 rounded-full bg-[#43b02a]/20 border border-[#43b02a]/40 text-[#43b02a] text-[10px] font-bold uppercase tracking-[0.1em]">Auto-Verified</span>
+            <p class="text-[10px] text-[#97948e] mt-1">Real M-Pesa PIN prompt</p>
+          </div>
+        </div>
+
+        <div>
+          <label for="paystack-phone-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
+            Your Safaricom Phone Number *
+          </label>
+          <input
+            id="paystack-phone-input"
+            type="tel"
+            required
+            placeholder="0712 345 678"
+            class="w-full bg-[#131315] border border-white/20 rounded-xl px-3.5 py-2.5 text-sm text-[#f2f0ec] focus:outline-none focus:border-[#43b02a]"
+          />
+          <p id="paystack-phone-error" class="hidden text-xs text-red-400 mt-1">Enter a valid Kenyan phone number (e.g. 0712345678 or 0110123456).</p>
+        </div>
+
+        <div>
+          <label for="paystack-email-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
+            Email for Receipt (Optional)
+          </label>
+          <input
+            id="paystack-email-input"
+            type="email"
+            placeholder="you@example.com"
+            class="w-full bg-[#131315] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-[#f2f0ec] focus:outline-none focus:border-white/40"
+          />
+        </div>
+
+        <div>
+          <label for="paystack-location-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
+            Delivery Location / Pickup Note
+          </label>
+          <input
+            id="paystack-location-input"
+            type="text"
+            placeholder="e.g. Kilimani, Yaya Centre or CBD Pickup"
+            class="w-full bg-[#131315] border border-white/15 rounded-xl px-3.5 py-2 text-sm text-[#f2f0ec] focus:outline-none focus:border-white/40"
+          />
+        </div>
+
+        <p id="paystack-status-error" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3 py-2"></p>
+
+        <button
+          id="paystack-submit-btn"
+          type="submit"
+          class="w-full py-3 rounded-full bg-[#43b02a] hover:bg-[#389a22] disabled:opacity-50 text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors"
+        >
+          Pay Now with M-Pesa (Instant)
+        </button>
+      </form>
+
+      <!-- STEP 1B: Send Money Instructions + M-Pesa Code Confirmation (Manual Verification) -->
+      <form id="mpesa-phone-step" class="hidden p-5 sm:p-6 space-y-4">
         <div class="bg-[#131315] border border-white/10 rounded-xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
@@ -974,7 +1060,7 @@
             </div>
           </div>
           <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
-            <p class="text-[11px] text-[#97948e]">Open M-Pesa → <strong class="text-white">Send Money</strong> → enter number &amp; exact total.</p>
+            <p class="text-[11px] text-[#97948e]">Open M-Pesa → <strong class="text-white">Send Money</strong> → enter number &amp; exact total. Seller verifies your SMS before packing.</p>
             <button
               id="mpesa-copy-num-btn"
               type="button"
@@ -987,17 +1073,17 @@
 
         <div>
           <label for="mpesa-code-input" class="block text-[11px] uppercase tracking-[0.12em] text-[#97948e] mb-1.5">
-            M-Pesa Confirmation Code *
+            10-Character M-Pesa Code *
           </label>
           <input
             id="mpesa-code-input"
             type="text"
             required
-            maxlength="16"
+            maxlength="10"
             placeholder="e.g. TK84M9P2Q1"
             class="w-full bg-[#131315] border border-white/20 rounded-xl px-3.5 py-2.5 text-sm font-mono uppercase text-[#f2f0ec] placeholder:normal-case placeholder:font-sans focus:outline-none focus:border-[#43b02a]"
           />
-          <p id="mpesa-code-error" class="hidden text-xs text-red-400 mt-1">Enter the M-Pesa confirmation code from your SMS (e.g. TK84M9P2Q1).</p>
+          <p id="mpesa-code-error" class="hidden text-xs text-red-400 mt-1">Enter the exact 10-character M-Pesa code from your SMS (letters &amp; numbers, e.g. TK84M9P2Q1).</p>
         </div>
 
         <div>
@@ -1028,19 +1114,19 @@
 
         <button
           type="submit"
-          class="w-full py-3 rounded-full bg-[#43b02a] hover:bg-[#389a22] text-white text-xs font-bold uppercase tracking-[0.14em] transition-colors"
+          class="w-full py-3 rounded-full bg-amber-500 hover:bg-amber-400 text-[#131315] text-xs font-bold uppercase tracking-[0.14em] transition-colors"
         >
-          Confirm Order &amp; Notify Seller
+          Submit for Seller Verification
         </button>
       </form>
 
       <!-- STEP 2: Order Logged + Instant WhatsApp Notification to 0718 324 298 -->
       <div id="mpesa-success-step" class="hidden p-6 text-center space-y-4">
-        <div class="w-12 h-12 rounded-full bg-[#43b02a]/20 border border-[#43b02a] text-[#43b02a] mx-auto flex items-center justify-center text-xl font-bold">
-          ✓
+        <div id="mpesa-result-badge" class="w-12 h-12 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 mx-auto flex items-center justify-center text-xl font-bold">
+          ⏳
         </div>
         <div>
-          <h4 class="text-lg font-semibold text-[#f2f0ec]">Order Submitted!</h4>
+          <h4 id="mpesa-result-title" class="text-lg font-semibold text-[#f2f0ec]">Pending M-Pesa Verification</h4>
           <p id="mpesa-receipt-msg" class="text-xs text-[#97948e] mt-1 leading-relaxed"></p>
         </div>
         <div class="bg-[#131315] border border-white/10 rounded-xl p-3.5 text-left text-xs space-y-1.5">

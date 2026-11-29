@@ -98,19 +98,7 @@ try { inject(); } catch (_e) {}
         }
       ];
 
-      const DEFAULT_ORDERS = [
-        {
-          id: "ORD-101",
-          receipt: "TK84M9P2Q1",
-          phone: "254712345678",
-          location: "Westlands, Nairobi",
-          delivery: "Nairobi Rider (KSh 300)",
-          items: [{ name: "Arch Heavyweight Hoodie", size: "L", qty: 1, price: 5500 }],
-          total: 5800,
-          status: "Paid",
-          time: "Today, 10:15 AM"
-        }
-      ];
+      const DEFAULT_ORDERS = [];
 
       // State
       let state = {
@@ -158,7 +146,9 @@ try { inject(); } catch (_e) {}
             state.products = parsed.products;
           }
           if (Array.isArray(parsed.orders)) {
-            state.orders = parsed.orders;
+            state.orders = parsed.orders.filter(function (o) {
+              return !(o && o.id === "ORD-101" && o.receipt === "TK84M9P2Q1");
+            });
           }
           if (Array.isArray(parsed.cart)) {
             state.cart = parsed.cart;
@@ -632,12 +622,12 @@ try { inject(); } catch (_e) {}
             .join("");
         }
 
-        // Render Orders with clear 4-stage pipeline (Ordered -> Paid -> Packed -> Dispatched)
+        // Render Orders with clear 4-stage pipeline + summary counters
         const STAGES = [
-          { key: "Pending", label: "Ordered", badge: "Ordered · Verify M-Pesa", badgeCls: "bg-amber-500/20 text-amber-300 border-amber-400/40", stepCls: "bg-amber-500/25 text-amber-200 border-amber-400/50", nextKey: "Paid", nextLabel: "✓ Confirm Paid →", nextBtnCls: "bg-emerald-600 hover:bg-emerald-500 text-white" },
-          { key: "Paid", label: "Paid", badge: "Paid · Confirmed", badgeCls: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40", stepCls: "bg-emerald-500/25 text-emerald-200 border-emerald-400/50", nextKey: "Packed", nextLabel: "Mark Packed →", nextBtnCls: "bg-purple-600 hover:bg-purple-500 text-white" },
-          { key: "Packed", label: "Packed", badge: "Packed · Ready", badgeCls: "bg-purple-500/20 text-purple-300 border-purple-400/40", stepCls: "bg-purple-500/25 text-purple-200 border-purple-400/50", nextKey: "Dispatched", nextLabel: "Mark Dispatched →", nextBtnCls: "bg-sky-600 hover:bg-sky-500 text-white" },
-          { key: "Dispatched", label: "Dispatched", badge: "Dispatched", badgeCls: "bg-sky-500/20 text-sky-300 border-sky-400/40", stepCls: "bg-sky-500/25 text-sky-200 border-sky-400/50", nextKey: null, nextLabel: "✓ Dispatched", nextBtnCls: "bg-white/10 text-slate-300 cursor-default" }
+          { key: "Pending", label: "Needs Check", badge: "1. Ordered · Check Payment", badgeCls: "bg-amber-500/20 text-amber-300 border-amber-400/40", stepCls: "bg-amber-500/25 text-amber-200 border-amber-400/50", hint: "Next step: Confirm M-Pesa SMS on 0718 324 298 (or Paystack), then tap Confirm Paid.", nextKey: "Paid", nextLabel: "✓ Confirm Paid →", nextBtnCls: "bg-emerald-600 hover:bg-emerald-500 text-white" },
+          { key: "Paid", label: "Paid", badge: "2. Paid · Ready to Pack", badgeCls: "bg-emerald-500/20 text-emerald-300 border-emerald-400/40", stepCls: "bg-emerald-500/25 text-emerald-200 border-emerald-400/50", hint: "Next step: Pack the clothes and tap Mark Packed.", nextKey: "Packed", nextLabel: "Mark Packed →", nextBtnCls: "bg-purple-600 hover:bg-purple-500 text-white" },
+          { key: "Packed", label: "Packed", badge: "3. Packed · Ready for Rider", badgeCls: "bg-purple-500/20 text-purple-300 border-purple-400/40", stepCls: "bg-purple-500/25 text-purple-200 border-purple-400/50", hint: "Next step: Hand to rider or buyer at CBD, then tap Mark Dispatched.", nextKey: "Dispatched", nextLabel: "Mark Dispatched →", nextBtnCls: "bg-sky-600 hover:bg-sky-500 text-white" },
+          { key: "Dispatched", label: "Dispatched", badge: "4. Dispatched · Done", badgeCls: "bg-sky-500/20 text-sky-300 border-sky-400/40", stepCls: "bg-sky-500/25 text-sky-200 border-sky-400/50", hint: "Order complete.", nextKey: null, nextLabel: "✓ Completed", nextBtnCls: "bg-white/10 text-slate-300 cursor-default" }
         ];
 
         const counts = { All: 0, Pending: 0, Paid: 0, Packed: 0, Dispatched: 0, Failed: 0 };
@@ -647,6 +637,16 @@ try { inject(); } catch (_e) {}
           else counts.Pending += 1;
           if (st !== "Failed") counts.All += 1;
         });
+
+        const statP = document.getElementById("ord-stat-pending");
+        const statPd = document.getElementById("ord-stat-paid");
+        const statPk = document.getElementById("ord-stat-packed");
+        const statD = document.getElementById("ord-stat-dispatched");
+        if (statP) statP.textContent = String(counts.Pending);
+        if (statPd) statPd.textContent = String(counts.Paid);
+        if (statPk) statPk.textContent = String(counts.Packed);
+        if (statD) statD.textContent = String(counts.Dispatched);
+
         document.querySelectorAll("#seller-order-filters .order-filter-btn").forEach(function (btn) {
           const f = btn.dataset.orderFilter;
           const cntEl = btn.querySelector("[data-count]");
@@ -666,17 +666,28 @@ try { inject(); } catch (_e) {}
         const ordList = document.getElementById("seller-orders-list");
         if (filteredOrders.length === 0) {
           ordList.innerHTML =
-            '<p class="text-sm text-[#94a3b8] py-8 text-center">' +
-            (state.orders.length === 0 ? "No orders yet." : "No orders in this stage.") +
-            "</p>";
+            '<div class="bg-[#171a22] border border-white/10 rounded-xl p-8 text-center space-y-2">' +
+              '<p class="text-sm font-semibold text-white">' +
+                (state.orders.length === 0 ? "No customer orders yet" : "No orders in this filter") +
+              "</p>" +
+              '<p class="text-xs text-slate-400">' +
+                (state.orders.length === 0
+                  ? "When a buyer pays via Paystack Instant M-Pesa or Send Money, their order will appear right here."
+                  : "Click \"All Active\" above to view your other orders.") +
+              "</p>" +
+            "</div>";
         } else {
           ordList.innerHTML = filteredOrders
             .map(function (o) {
-              const itemsText = o.items
-                .map(function (i) { return i.qty + "× " + i.name + " (" + i.size + ")"; })
-                .join(", ");
+              const itemsText = (Array.isArray(o.items) ? o.items : [])
+                .map(function (i) { return i.qty + "× " + i.name + " (Size " + i.size + ")"; })
+                .join(", ") || "Order items";
               const stageIdx = Math.max(0, STAGES.findIndex(function (s) { return s.key === o.status; }));
               const stage = STAGES[stageIdx] || STAGES[0];
+              const isPaystack = String(o.receipt || "").toUpperCase().startsWith("OFFCUT-") || String(o.receipt || "").toUpperCase().startsWith("PAYSTACK");
+              const payMethodBadge = isPaystack
+                ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#43b02a]/20 text-[#43b02a] border border-[#43b02a]/40">⚡ Paystack Auto-Verified</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-slate-200 border border-white/15">📱 Manual Send Money</span>';
 
               const cleanPhone = String(o.phone || "").replace(/[^0-9]/g, "");
               const waPhone = cleanPhone.startsWith("0") ? "254" + cleanPhone.slice(1) : (cleanPhone.startsWith("254") ? cleanPhone : "254" + cleanPhone);
@@ -697,7 +708,7 @@ try { inject(); } catch (_e) {}
                   ? s.stepCls + (isCurrent ? " font-bold ring-1 ring-white/40" : " opacity-85")
                   : "bg-white/[0.03] text-slate-500 border-white/10 hover:text-slate-200 hover:border-white/25";
                 return (
-                  '<button type="button" data-set-order-status="' + escapeHtml(o.id) + '" data-status="' + s.key + '" class="flex-1 min-w-[74px] px-2 py-1.5 rounded-lg border text-[10px] uppercase tracking-[0.08em] text-center transition-colors ' + cls + '">' +
+                  '<button type="button" data-set-order-status="' + escapeHtml(o.id) + '" data-status="' + s.key + '" class="flex-1 min-w-[78px] px-2 py-1.5 rounded-lg border text-[10px] uppercase tracking-[0.08em] text-center transition-colors ' + cls + '">' +
                   (idx < stageIdx ? "✓ " : (idx + 1) + ". ") + s.label +
                   "</button>"
                 );
@@ -710,28 +721,33 @@ try { inject(); } catch (_e) {}
               const nextActionHtml = isRejected
                 ? '<span class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-red-500/15 text-red-300 border border-red-400/30">✕ Rejected / Unverified</span>'
                 : (stage.nextKey
-                    ? '<div class="flex items-center gap-2">' + rejectBtnHtml + '<button type="button" data-advance-order="' + escapeHtml(o.id) + '" data-next-status="' + stage.nextKey + '" class="px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-colors ' + stage.nextBtnCls + '">' + stage.nextLabel + "</button></div>"
+                    ? '<div class="flex items-center gap-2">' + rejectBtnHtml + '<button type="button" data-advance-order="' + escapeHtml(o.id) + '" data-next-status="' + stage.nextKey + '" class="px-4 py-1.5 rounded-full text-[11px] font-bold transition-colors ' + stage.nextBtnCls + '">' + stage.nextLabel + "</button></div>"
                     : '<span class="px-3.5 py-1.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/30">✓ Completed</span>');
 
               return (
-                '<div class="bg-[#171a22] border border-white/10 rounded-xl p-4 space-y-3">' +
+                '<div class="bg-[#171a22] border border-white/15 rounded-xl p-4 space-y-3">' +
                   '<div class="flex flex-wrap items-start justify-between gap-3">' +
-                    '<div class="space-y-1 min-w-0">' +
+                    '<div class="space-y-1.5 min-w-0">' +
                       '<div class="flex items-center gap-2 flex-wrap">' +
                         '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.1em] border ' + (isRejected ? "bg-red-500/20 text-red-300 border-red-400/40" : stage.badgeCls) + '">' + (isRejected ? "Rejected · Fake/Unpaid" : stage.badge) + "</span>" +
-                        '<span class="font-mono text-xs font-bold text-[#43b02a]">' + escapeHtml(o.receipt) + "</span>" +
-                        '<span class="text-[11px] text-[#94a3b8]">· ' + escapeHtml(o.time) + "</span>" +
-                        '<span class="text-[11px] text-[#94a3b8]">· ' + escapeHtml(o.phone) + "</span>" +
+                        payMethodBadge +
+                        '<span class="text-[11px] text-[#94a3b8]">' + escapeHtml(o.time) + "</span>" +
                       "</div>" +
-                      '<p class="text-xs font-medium text-[#f8fafc]">' + escapeHtml(itemsText) + "</p>" +
-                      '<p class="text-[11px] text-[#94a3b8]">' + escapeHtml(o.delivery) + " — " + escapeHtml(o.location) + "</p>" +
+                      '<div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs pt-1">' +
+                        '<p class="text-slate-300"><span class="text-slate-500">Items:</span> <strong class="text-white">' + escapeHtml(itemsText) + "</strong></p>" +
+                        '<p class="text-slate-300"><span class="text-slate-500">Ref Code:</span> <span class="font-mono font-bold text-[#43b02a]">' + escapeHtml(o.receipt) + "</span></p>" +
+                        '<p class="text-slate-300"><span class="text-slate-500">Buyer Phone:</span> ' + escapeHtml(o.phone || "Not provided") + "</p>" +
+                        '<p class="text-slate-300"><span class="text-slate-500">Delivery:</span> ' + escapeHtml(o.delivery) + " — " + escapeHtml(o.location) + "</p>" +
+                      "</div>" +
                     "</div>" +
                     '<div class="text-right shrink-0">' +
-                      '<span class="text-sm font-bold text-[#f8fafc]">' + formatKES(o.total) + "</span>" +
+                      '<p class="text-[10px] uppercase tracking-[0.12em] text-slate-400">Total</p>' +
+                      '<span class="text-base font-bold text-[#f8fafc]">' + formatKES(o.total) + "</span>" +
                     "</div>" +
                   "</div>" +
+                  '<p class="text-[11px] text-slate-400 bg-white/[0.03] border border-white/10 rounded-lg px-3 py-1.5">' + (isRejected ? "This order was rejected and hidden from active orders." : stage.hint) + "</p>" +
                   '<div class="flex flex-wrap items-center gap-1.5">' + stepsHtml + "</div>" +
-                  '<div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-white/10">' +
+                  '<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/10">' +
                     '<a href="' + waHref + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border border-[#25D366]/40 text-[#25D366] hover:bg-[#25D366]/15 transition-colors">' +
                       "WhatsApp Buyer (" + stage.label + ")" +
                     "</a>" +
@@ -1156,99 +1172,6 @@ try { inject(); } catch (_e) {}
             setMode(isSeller ? "seller" : "buyer");
             showToast(isSeller ? "Signed in to Cloud — Seller Mode unlocked!" : "Signed in as " + state.user.name, "mpesa");
             syncFromSupabase();
-      async function handlePaystackReturn() {
-        const params = new URLSearchParams(window.location.search);
-        const ref = params.get("paystack_ref") || params.get("reference") || params.get("trxref");
-        if (!ref) return;
-
-        try {
-          window.history.replaceState({}, document.title, window.location.pathname);
-        } catch (_e) {}
-
-        showToast("Verifying M-Pesa payment with Paystack...", "mpesa");
-        try {
-          const res = await fetch("/api/paystack/verify?reference=" + encodeURIComponent(ref));
-          const data = await res.json();
-          if (!res.ok || !data.verified) {
-            showToast((data && (data.message || data.error)) || "Payment was not completed.");
-            return;
-          }
-
-          let pending = null;
-          try {
-            pending = JSON.parse(sessionStorage.getItem("offcut_pending_paystack") || "null");
-            sessionStorage.removeItem("offcut_pending_paystack");
-          } catch (_e) {}
-
-          const meta = data.metadata || {};
-          const phone = (pending && pending.phone) || meta.phone || "";
-          const email = (pending && pending.email) || (state.user && state.user.email) || "";
-          const location = (pending && pending.location) || meta.location || "Nairobi CBD";
-          const deliveryLabel = (pending && pending.delivery) || meta.delivery || "CBD Pickup (Free)";
-          const orderItems = (pending && pending.items) || (Array.isArray(meta.items) ? meta.items : []);
-          const total = data.amount || (pending && pending.total) || 0;
-
-          const verifiedOrder = {
-            id: "PS-" + Date.now(),
-            receipt: data.reference || ref,
-            buyerEmail: email,
-            phone: phone,
-            location: location,
-            delivery: deliveryLabel,
-            items: orderItems,
-            total: total,
-            status: "Paid",
-            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-          };
-
-          if (isCloudConfigured && supabase) {
-            try {
-              const { error } = await supabase.from("orders").insert({
-                receipt: verifiedOrder.receipt,
-                buyer_email: verifiedOrder.buyerEmail,
-                phone: verifiedOrder.phone,
-                location: verifiedOrder.location,
-                delivery: verifiedOrder.delivery,
-                items: verifiedOrder.items,
-                total: verifiedOrder.total,
-                status: "Pending"
-              });
-              if (error) console.warn("Paystack cloud order insert warning:", error);
-            } catch (_e) {}
-          }
-
-          state.orders.unshift(verifiedOrder);
-          state.cart = [];
-          persistState();
-          renderCart();
-          renderBuyerView();
-
-          const itemsSummary = orderItems.map(function (i) { return i.qty + "x " + i.name + " (" + i.size + ")"; }).join(", ");
-          const waText = encodeURIComponent(
-            "Hi Offcut! I just completed an Instant M-Pesa payment via Paystack.\n" +
-            "Ref: " + verifiedOrder.receipt + "\n" +
-            "Total: " + formatKES(total) + "\n" +
-            "Items: " + itemsSummary + "\n" +
-            "Delivery: " + deliveryLabel + " — " + location + "\n" +
-            "Phone: " + phone
-          );
-
-          document.getElementById("mpesa-modal").classList.remove("hidden");
-          setMpesaResultScreen({
-            verified: true,
-            code: verifiedOrder.receipt,
-            phone: phone || "Verified via Paystack",
-            total: total,
-            waHref: "https://wa.me/" + WHATSAPP_PHONE + "?text=" + waText,
-            message: "Your M-Pesa payment (" + verifiedOrder.receipt + ") has been verified by Paystack. Tap below to message Offcut Nairobi on WhatsApp for delivery coordination."
-          });
-          showToast("Payment verified (" + verifiedOrder.receipt + ")!", "mpesa");
-        } catch (err) {
-          console.error("Paystack verify error:", err);
-          showToast("Could not verify payment. Contact seller on WhatsApp.");
-        }
-      }
-      handlePaystackReturn();
 
             return;
           }
@@ -2169,6 +2092,22 @@ try { inject(); } catch (_e) {}
           }
         });
 
+        // Clicking any of the 4 summary cards filters orders immediately
+        document.querySelectorAll("[data-order-summary]").forEach(function (card) {
+          card.addEventListener("click", function () {
+            state.orderFilter = card.dataset.orderSummary;
+            renderSellerDashboard();
+          });
+        });
+
+        // Auto-refresh orders from Supabase whenever seller opens the Orders tab
+        const tabOrdersBtn = document.getElementById("seller-tab-orders");
+        if (tabOrdersBtn) {
+          tabOrdersBtn.addEventListener("click", function () {
+            syncFromSupabase();
+          });
+        }
+
         // Seller Order filter tabs
         const orderFiltersEl = document.getElementById("seller-order-filters");
         if (orderFiltersEl) {
@@ -2694,12 +2633,122 @@ try { inject(); } catch (_e) {}
 
       window.__offcutCloud = { syncFromSupabase, saveProductToCloud, triggerLiveMpesaStkPush };
 
+      async function handlePaystackReturn() {
+        const params = new URLSearchParams(window.location.search);
+        const ref = params.get("paystack_ref") || params.get("reference") || params.get("trxref");
+        if (!ref) return;
+
+        try {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        } catch (_e) {}
+
+        showToast("Verifying M-Pesa payment with Paystack...", "mpesa");
+        try {
+          const res = await fetch("/api/paystack/verify?reference=" + encodeURIComponent(ref));
+          const data = await res.json();
+          if (!res.ok || !data.verified) {
+            showToast((data && (data.message || data.error)) || "Payment was not completed.");
+            return;
+          }
+
+          let pending = null;
+          try {
+            pending = JSON.parse(sessionStorage.getItem("offcut_pending_paystack") || "null");
+            sessionStorage.removeItem("offcut_pending_paystack");
+          } catch (_e) {}
+
+          const meta = data.metadata || {};
+          const phone = (pending && pending.phone) || meta.phone || "";
+          const email = (pending && pending.email) || (state.user && state.user.email) || "";
+          const location = (pending && pending.location) || meta.location || "Nairobi CBD";
+          const deliveryLabel = (pending && pending.delivery) || meta.delivery || "CBD Pickup (Free)";
+          const orderItems = (pending && pending.items) || (Array.isArray(meta.items) ? meta.items : []);
+          const total = data.amount || (pending && pending.total) || 0;
+
+          const verifiedOrder = {
+            id: "PS-" + Date.now(),
+            receipt: data.reference || ref,
+            buyerEmail: email,
+            phone: phone,
+            location: location,
+            delivery: deliveryLabel,
+            items: orderItems,
+            total: total,
+            status: "Paid",
+            time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          };
+
+          if (isCloudConfigured && supabase) {
+            try {
+              const { error } = await supabase.from("orders").insert({
+                receipt: verifiedOrder.receipt,
+                buyer_email: verifiedOrder.buyerEmail,
+                phone: verifiedOrder.phone,
+                location: verifiedOrder.location,
+                delivery: verifiedOrder.delivery,
+                items: verifiedOrder.items,
+                total: verifiedOrder.total,
+                status: "Pending"
+              });
+              if (error) {
+                console.error("Paystack cloud order insert error:", error);
+              }
+            } catch (_e) {}
+          }
+
+          // Deduct stock locally and in cloud (if seller is signed in)
+          orderItems.forEach(function (item) {
+            const prod = state.products.find(function (p) {
+              return (item.productId && String(p.id) === String(item.productId)) || p.name === item.name;
+            });
+            if (prod) {
+              prod.stock = Math.max(0, Number(prod.stock || 0) - Number(item.qty || 1));
+              updateProductInCloud(prod);
+            }
+          });
+
+          state.orders.unshift(verifiedOrder);
+          state.cart = [];
+          persistState();
+          renderCart();
+          renderBuyerView();
+          if (state.mode === "seller") renderSellerDashboard();
+
+          const itemsSummary = orderItems.map(function (i) { return i.qty + "x " + i.name + " (" + i.size + ")"; }).join(", ");
+          const waText = encodeURIComponent(
+            "Hi Offcut! I just completed an Instant M-Pesa payment via Paystack.\n" +
+            "Ref: " + verifiedOrder.receipt + "\n" +
+            "Total: " + formatKES(total) + "\n" +
+            "Items: " + itemsSummary + "\n" +
+            "Delivery: " + deliveryLabel + " — " + location + "\n" +
+            "Phone: " + phone
+          );
+
+          document.getElementById("mpesa-modal").classList.remove("hidden");
+          setMpesaResultScreen({
+            verified: true,
+            code: verifiedOrder.receipt,
+            phone: phone || "Verified via Paystack",
+            total: total,
+            waHref: "https://wa.me/" + WHATSAPP_PHONE + "?text=" + waText,
+            message: "Your M-Pesa payment (" + verifiedOrder.receipt + ") has been verified by Paystack. Tap below to message Offcut Nairobi on WhatsApp for delivery coordination."
+          });
+          showToast("Payment verified (" + verifiedOrder.receipt + ")!", "mpesa");
+          await syncFromSupabase();
+        } catch (err) {
+          console.error("Paystack verify error:", err);
+          showToast("Could not verify payment. Contact seller on WhatsApp.");
+        }
+      }
+
       bindEvents();
       initSpatialHero();
       updateAccountUI();
       renderCart();
       renderBuyerView();
-      syncFromSupabase();
+      syncFromSupabase().then(function () {
+        handlePaystackReturn();
+      });
 
       document.getElementById("tab-buyer-showroom").addEventListener("click", function () { setBuyerTab("showroom"); });
       document.getElementById("tab-buyer-shopall").addEventListener("click", function () { setBuyerTab("shopall"); });
